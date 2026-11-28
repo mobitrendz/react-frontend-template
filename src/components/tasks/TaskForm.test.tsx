@@ -80,9 +80,7 @@ describe("TaskForm", () => {
     fireEvent.click(screen.getByText("Cancel"));
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
 
-    // The X button is the first button without text content
-    const closeBtn = screen.getAllByRole("button")[0];
-    fireEvent.click(closeBtn);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(defaultProps.onClose).toHaveBeenCalledTimes(2);
   });
 

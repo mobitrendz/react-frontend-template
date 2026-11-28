@@ -1,6 +1,23 @@
 @import "tailwindcss";
+/* Animation utilities (animate-in, fade-in, slide-in-from-*, zoom-in).
+   Without this import those classes generate no CSS at all. */
+@import "tw-animate-css";
 
-@theme {
+/* Dark mode follows the .dark class set by ThemeContext (light/dark/system
+   toggle), not only the OS setting, which is Tailwind v4's default. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* `inline` makes utilities read the variables directly, so the .dark
+   overrides below apply without regenerating anything. */
+@theme inline {
+  /* Geist is self-hosted from @fontsource-variable (imported in main.tsx):
+     no request to a font CDN, and it works offline. */
+  --font-sans:
+    "Geist Variable", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji";
+  --font-mono:
+    "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -17,95 +34,188 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+
+  /* Radius scale: controls (buttons, inputs, badges) use rounded-md,
+     cards and dialogs use rounded-xl, avatars and dots use rounded-full. */
   --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
+/*
+ * Colors are OKLCH: equal L means equal perceived lightness across hues, so
+ * the status colors below share one lightness per theme and look balanced.
+ * Neutrals carry a faint indigo tint (hue 268) to sit with the primary.
+ *
+ * Every text pair passes WCAG AA (4.5:1), including status text inside its
+ * own 10% tint (e.g. text-success on bg-success/10), in both themes.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #6366f1;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #6366f1;
-  --radius: 0.75rem;
+  color-scheme: light;
+  --radius: 0.625rem;
 
-  /* Legacy aliases for backward compatibility during transition */
-  --bg: var(--background);
-  --card-bg: var(--card);
-  --text: var(--foreground);
-  --text-h: var(--foreground);
-  --text-dim: var(--muted-foreground);
-  --sidebar-bg: var(--background);
-  --sidebar-border: var(--border);
-  --accent-bg: var(--secondary);
+  --background: oklch(0.995 0 0);
+  --foreground: oklch(0.16 0.02 268);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.16 0.02 268);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.16 0.02 268);
+  --primary: oklch(0.51 0.24 277); /* 6.3:1 on white */
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.965 0.006 268);
+  --secondary-foreground: oklch(0.21 0.025 268);
+  --muted: oklch(0.965 0.006 268);
+  --muted-foreground: oklch(0.5 0.025 268); /* 5.4:1 even on muted */
+  --accent: oklch(0.955 0.01 268);
+  --accent-foreground: oklch(0.21 0.025 268);
+  --destructive: oklch(0.53 0.21 27);
+  --destructive-foreground: oklch(0.985 0 0);
+  --success: oklch(0.5 0.12 160);
+  --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.54 0.15 52);
+  --warning-foreground: oklch(0.985 0 0);
+  --info: oklch(0.51 0.2 258);
+  --info-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0.008 268);
+  --input: oklch(0.9 0.01 268);
+  --ring: oklch(0.51 0.24 277);
 
-  --sidebar-width: 280px;
-  --header-height: 64px;
+  /* Data series for charts and gauges */
+  --chart-1: oklch(0.51 0.24 277);
+  --chart-2: oklch(0.56 0.24 303);
+  --chart-3: oklch(0.6 0.22 355);
+  --chart-4: oklch(0.6 0.14 165);
+  --chart-5: oklch(0.58 0.22 27);
+
+  /* The sidebar sits on a slightly darker surface than the page */
+  --sidebar: oklch(0.982 0.004 268);
+  --sidebar-foreground: oklch(0.16 0.02 268);
+  --sidebar-accent: oklch(0.945 0.012 268);
+  --sidebar-accent-foreground: oklch(0.16 0.02 268);
+  --sidebar-border: oklch(0.922 0.008 268);
+
+  --sidebar-width: 272px;
+  --header-height: 56px;
 }
 
 .dark {
-  --background: #020617;
-  --foreground: #f8fafc;
-  --card: #0f172a;
-  --card-foreground: #f8fafc;
-  --popover: #020617;
-  --popover-foreground: #f8fafc;
-  --primary: #818cf8;
-  --primary-foreground: #020617;
-  --secondary: #1e293b;
-  --secondary-foreground: #f8fafc;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #1e293b;
-  --accent-foreground: #f8fafc;
-  --destructive: #7f1d1d;
-  --destructive-foreground: #f8fafc;
-  --border: #1e293b;
-  --input: #1e293b;
-  --ring: #818cf8;
-  --sidebar-bg: #020617;
-  --sidebar-border: #1e293b;
+  color-scheme: dark;
+
+  --background: oklch(0.145 0.014 268);
+  --foreground: oklch(0.97 0.004 268);
+  --card: oklch(0.185 0.016 268);
+  --card-foreground: oklch(0.97 0.004 268);
+  --popover: oklch(0.2 0.017 268);
+  --popover-foreground: oklch(0.97 0.004 268);
+  --primary: oklch(0.72 0.16 277);
+  --primary-foreground: oklch(0.16 0.02 268);
+  --secondary: oklch(0.25 0.018 268);
+  --secondary-foreground: oklch(0.97 0.004 268);
+  --muted: oklch(0.25 0.018 268);
+  --muted-foreground: oklch(0.72 0.02 268);
+  --accent: oklch(0.26 0.02 268);
+  --accent-foreground: oklch(0.97 0.004 268);
+  /* Light tints read on dark surfaces; text on these fills is dark. */
+  --destructive: oklch(0.73 0.16 22);
+  --destructive-foreground: oklch(0.16 0.02 268);
+  --success: oklch(0.77 0.15 163);
+  --success-foreground: oklch(0.16 0.02 268);
+  --warning: oklch(0.83 0.16 84);
+  --warning-foreground: oklch(0.16 0.02 268);
+  --info: oklch(0.72 0.14 255);
+  --info-foreground: oklch(0.16 0.02 268);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.72 0.16 277);
+
+  --chart-1: oklch(0.72 0.16 277);
+  --chart-2: oklch(0.71 0.18 305);
+  --chart-3: oklch(0.72 0.18 350);
+  --chart-4: oklch(0.77 0.15 163);
+  --chart-5: oklch(0.73 0.16 22);
+
+  --sidebar: oklch(0.165 0.015 268);
+  --sidebar-foreground: oklch(0.97 0.004 268);
+  --sidebar-accent: oklch(0.24 0.02 268);
+  --sidebar-accent-foreground: oklch(0.97 0.004 268);
+  --sidebar-border: oklch(1 0 0 / 9%);
 }
 
-body {
-  margin: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  @apply bg-background text-foreground transition-colors duration-300;
-}
+@layer base {
+  /* Tailwind v4 draws a bare `border` in currentColor; default it to the
+     theme border, as shadcn does, and tint focus outlines with the ring. */
+  *,
+  ::after,
+  ::before {
+    @apply border-border outline-ring/50;
+  }
 
-input,
-select,
-textarea {
-  @apply text-foreground;
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    @apply bg-background font-sans text-foreground;
+  }
+
+  /* Headings: tighter tracking and balanced line breaks */
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply tracking-tight text-balance;
+  }
+
+  ::selection {
+    @apply bg-primary/20;
+  }
+
+  input,
+  select,
+  textarea {
+    @apply text-foreground;
+  }
+
+  /* Thin scrollbars that follow the theme */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
 }
 
 #root {
   min-height: 100vh;
 }
 
-/* Base Utility Classes */
-.glass {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+/* Respect the OS "reduce motion" setting for entrance/exit animations.
+   Spinners and skeletons keep running: they show that something is loading. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .animate-out {
+    animation: none;
+  }
 }

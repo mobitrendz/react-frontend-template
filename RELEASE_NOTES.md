@@ -1,4 +1,61 @@
-# Release Notes: v1.0.0 - The 2026 Modernization Update
+# Release Notes
+
+## Unreleased: FastAPI backend 0.3.0 compatibility
+
+Requires the FastAPI backend template **0.3.0** or later.
+
+### Added
+
+- **Refresh tokens**: expired access tokens are renewed in the background and the request is retried, so sessions last for the refresh token's lifetime (7 days by default) instead of 30 minutes.
+- **Server-side logout**: "Sign out" calls `POST /login/logout`, which revokes the user's tokens on all devices.
+- **Password reset**: "Forgot password?" on the login page, a `/forgot-password` page, and the `/reset-password?token=…` page that the recovery email links to.
+- **Task pagination**: tasks load 100 at a time with a "Load more" button and a "Showing X of Y" count.
+- Login messages for account lockout (with a link to reset the password) and rate limiting.
+- A refresh button on the admin Users tab, for changes made elsewhere (new sign-ups, other admins).
+- In-app toasts (`sonner`) and an accessible confirmation dialog (Radix Alert Dialog) replace the browser `alert()` and `confirm()` boxes.
+- **Design system components** (current shadcn style): `Alert`, `Dialog`, `Textarea`, `NativeSelect`, `Skeleton`, `Empty`, plus app-level `PageHeader`, `RoleBadge` and a shared `AuthLayout` for the sign-in pages. `Badge` gains soft `primary`, `success`, `warning`, `info` and `danger` variants; `Button` gains `icon-sm` and `icon-lg` sizes; `Card` gains `CardAction`.
+- **Status and chart tokens**: `success`, `warning`, `info` (with `-foreground`) and `chart-1` to `chart-5`, each checked for WCAG AA contrast in both themes.
+- **Visual refresh**:
+  - The **Geist** font (and Geist Mono for code), self-hosted through `@fontsource-variable`, so there are no font CDN requests.
+  - An **OKLCH** color palette: neutrals with a faint indigo tint, and status colors with matched lightness per theme. Every text pair passes WCAG AA, including status text inside its own tint.
+  - Sidebar tokens (`sidebar`, `sidebar-accent`, `sidebar-border`) give the navigation its own surface.
+  - `color-scheme` per theme, so native date pickers, selects and scrollbars match dark mode.
+
+### Changed
+
+- Regenerated the API client from the backend's `openapi.json`, which is now committed; `npm run generate-client` formats its output with Prettier so the CI sync check passes.
+- The profile page reads and updates the user through `GET`/`PATCH /users/me`.
+- Changing or resetting the password signs the user out with a "Password changed" message, because the backend revokes every session.
+- API errors (duplicate email, wrong password, permission errors) are shown instead of being silently ignored on the profile and admin screens.
+- The admin user table reads the typed `Page` response (`items`, `total`, `pages`) and mirrors the backend's management rules.
+- Every page is built from the shared components and theme tokens: no hard-coded palette colors, hex values or legacy CSS variables remain, and corners follow one scale (`rounded-md` controls, `rounded-xl` cards and dialogs).
+- The task form, "provision user" form and delete-user confirmation are proper modal dialogs (focus trap, Escape to close, focus returns to the trigger).
+- Light-mode primary moved from indigo-500 to indigo-600 so primary-colored text passes WCAG AA (4.47:1 → 6.3:1).
+- The sign-in page no longer shows an "Or continue with" divider, since there are no other sign-in methods.
+- **Type and spacing**:
+  - Section titles are smaller than page titles (`text-lg` under a `text-2xl` page title).
+  - Headings use semibold weight, tighter tracking and balanced line breaks.
+  - The radius is 0.625rem; cards have lighter shadows.
+  - Sidebar items are a compact 36px with 16px icons.
+- Alerts for success, warning and info keep the status color for the icon and title, and use neutral body text. Outline buttons use the shadcn dark-mode style.
+
+### Fixed
+
+- Creating or deleting a user on the Users tab could leave the list unchanged for up to 5 minutes; every change now refreshes it.
+- Page entrance animations never ran: `tw-animate-css` was missing, so classes like `animate-in fade-in` produced no CSS. They now run, and are switched off when the OS "reduce motion" setting is on.
+- Error text in the destructive red was unreadable in dark mode (2:1 contrast) and below the WCAG AA minimum in light mode (3.8:1); both themes now pass.
+- Tailwind `dark:` classes now follow the in-app theme toggle instead of only the OS setting.
+- Saving a task ignored API errors and closed the form; it now shows the error and keeps what was typed.
+- Invisible UI: the admin KPI icons were drawn in their own background color (a Tailwind v3 `bg-opacity` class), the access-denied "Go Back" button and spinner were white on light grey, and the negative-trend color used a class that doesn't exist.
+- A bare `border` was drawn in the text color (Tailwind v4's default); it now uses the theme border.
+- Keyboard and screen-reader access: sortable user-table headers are buttons with `aria-sort`, log rows have an expand button with `aria-expanded`, and icon-only buttons (task toggle, menu, theme, pager, delete) have accessible names.
+- The "Filter" button next to task search did nothing and was removed.
+
+### Removed
+
+- Self-service account deletion: the backend no longer allows users to delete their own account; an administrator must do it.
+
+## v1.0.0: The 2026 Modernization Update
 
 We are excited to announce the first major public release of the **MobiTrendz React Frontend Template**. This update transforms the project into a state-of-the-art foundation for building full-stack applications with React 19 and FastAPI.
 

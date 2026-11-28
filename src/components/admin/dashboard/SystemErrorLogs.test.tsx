@@ -92,6 +92,27 @@ describe("SystemErrorLogs", () => {
     expect(screen.getByText("CRITICAL")).toBeInTheDocument();
   });
 
+  it("expands and collapses a log with the keyboard-accessible details button", async () => {
+    renderWithProviders(<SystemErrorLogs />);
+    await waitFor(() =>
+      expect(screen.getByText("Database corrupted")).toBeInTheDocument(),
+    );
+
+    const [firstToggle] = screen.getAllByRole("button", {
+      name: "Show log details",
+    });
+    expect(firstToggle).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(firstToggle);
+
+    expect(screen.getByText("Execution Context")).toBeInTheDocument();
+    const hide = screen.getByRole("button", { name: "Hide log details" });
+    expect(hide).toHaveAttribute("aria-expanded", "true");
+
+    // The button handles the click itself; it must not also toggle the row
+    fireEvent.click(hide);
+    expect(screen.queryByText("Execution Context")).not.toBeInTheDocument();
+  });
+
   it("filters logs by search term", async () => {
     vi.mocked(readSystemLogsApiV1AdminDashboardLogsGet).mockResolvedValue(
       mockLogs as any,
@@ -211,12 +232,7 @@ describe("SystemErrorLogs", () => {
     expect(screen.queryByText("Log message 10")).not.toBeInTheDocument();
 
     // Go to next page
-    const nextButton = screen.getAllByRole("button").find((b) => {
-      const svg = b.querySelector("svg");
-      return svg?.classList.contains("lucide-chevron-right");
-    });
-
-    if (nextButton) fireEvent.click(nextButton);
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
 
     await waitFor(() => {
       expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();

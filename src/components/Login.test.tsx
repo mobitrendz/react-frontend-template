@@ -8,6 +8,9 @@ import {
   registerUserApiV1LoginSignupPost,
 } from "../client";
 import { useAuth } from "../contexts/AuthContext";
+import { toast } from "sonner";
+
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 // Mock the SDK and auth
 vi.mock("../client", () => ({
@@ -74,9 +77,30 @@ describe("Login Component", () => {
       </QueryClientProvider>,
     );
 
+  it("shows a password-changed banner after a password change", () => {
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={["/login?password_changed=true"]}>
+          <Login />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(
+      screen.getByText(/Password changed. Please sign in/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Token Expired/i)).not.toBeInTheDocument();
+  });
+
+  it("links to the forgot-password page when signing in", () => {
+    renderLogin();
+    expect(
+      screen.getByRole("link", { name: /Forgot password\?/i }),
+    ).toHaveAttribute("href", "/forgot-password");
+  });
+
   it("handles successful login", async () => {
     vi.mocked(loginAccessTokenApiV1LoginAccessTokenPost).mockResolvedValue({
-      data: { access_token: "fake-token" },
+      data: { access_token: "fake-token", refresh_token: "fake-refresh" },
     } as any);
 
     renderLogin();
@@ -90,7 +114,7 @@ describe("Login Component", () => {
     fireEvent.click(screen.getByRole("button", { name: /Sign In/i }));
 
     await waitFor(() => {
-      expect(mockLogin).toHaveBeenCalledWith("fake-token");
+      expect(mockLogin).toHaveBeenCalledWith("fake-token", "fake-refresh");
     });
   });
 
@@ -108,6 +132,50 @@ describe("Login Component", () => {
     } as any);
     fireEvent.click(screen.getByRole("button", { name: /Sign In/i }));
     expect(await screen.findByText(/Invalid credentials/i)).toBeInTheDocument();
+  });
+
+  it("shows a friendly message when rate limited", async () => {
+    renderLogin();
+    fireEvent.change(screen.getByLabelText(/Email Address/i), {
+      target: { value: "any@test.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/Password/i), {
+      target: { value: "any" },
+    });
+    vi.mocked(loginAccessTokenApiV1LoginAccessTokenPost).mockResolvedValueOnce({
+      error: { status: 429, detail: "Rate limit exceeded: 5 per 1 minute" },
+    } as any);
+    fireEvent.click(screen.getByRole("button", { name: /Sign In/i }));
+
+    expect(
+      await screen.findByText(/Too many attempts. Please wait a minute/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Rate limit exceeded/i)).not.toBeInTheDocument();
+  });
+
+  it("links to password reset when the account is locked", async () => {
+    renderLogin();
+    fireEvent.change(screen.getByLabelText(/Email Address/i), {
+      target: { value: "any@test.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/Password/i), {
+      target: { value: "any" },
+    });
+    vi.mocked(loginAccessTokenApiV1LoginAccessTokenPost).mockResolvedValueOnce({
+      error: {
+        status: 423,
+        detail:
+          "Account temporarily locked due to too many failed login attempts. Try again later or reset your password.",
+      },
+    } as any);
+    fireEvent.click(screen.getByRole("button", { name: /Sign In/i }));
+
+    expect(
+      await screen.findByText(/Account temporarily locked/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Reset your password/i }),
+    ).toHaveAttribute("href", "/forgot-password");
   });
 
   it("handles inactive user account failure", async () => {
@@ -147,8 +215,8 @@ describe("Login Component", () => {
 
     await waitFor(() => {
       expect(registerUserApiV1LoginSignupPost).toHaveBeenCalled();
-      expect(window.alert).toHaveBeenCalledWith(
-        "Signup successful! Please sign in.",
+      expect(toast.success).toHaveBeenCalledWith(
+        "Account created. Please sign in.",
       );
     });
 

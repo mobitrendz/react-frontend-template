@@ -79,7 +79,7 @@ describe("AdminUserTable", () => {
       role: Role.SUPER,
     });
     (sdk.readUsersApiV1UsersGet as any).mockResolvedValue({
-      data: { data: mockUsers, count: 15 },
+      data: { items: mockUsers, total: 15, page: 1, size: 10, pages: 2 },
     });
   });
 
@@ -265,5 +265,77 @@ describe("AdminUserTable", () => {
     fireEvent.click(dateHeader);
     rows = screen.getAllByRole("row").slice(1);
     expect(rows[0]).toHaveTextContent("Regular User");
+  });
+
+  describe("refresh", () => {
+    it("refetches the current page when Refresh is clicked", async () => {
+      renderTable();
+      await screen.findByText("Regular User");
+      expect(sdk.readUsersApiV1UsersGet).toHaveBeenCalledTimes(1);
+
+      (sdk.readUsersApiV1UsersGet as any).mockResolvedValue({
+        data: {
+          items: [
+            ...mockUsers,
+            {
+              id: "user-5",
+              email: "new@test.com",
+              full_name: "Brand New User",
+              role: "user",
+              is_active: true,
+              created_at: "2023-01-05T00:00:00Z",
+            },
+          ],
+          total: 16,
+          page: 1,
+          size: 10,
+          pages: 2,
+        },
+      });
+      fireEvent.click(screen.getByRole("button", { name: /Refresh users/i }));
+
+      expect(await screen.findByText("Brand New User")).toBeInTheDocument();
+      expect(sdk.readUsersApiV1UsersGet).toHaveBeenCalledTimes(2);
+      expect(sdk.readUsersApiV1UsersGet).toHaveBeenLastCalledWith({
+        query: { page: 1, size: 10 },
+      });
+    });
+
+    it("disables the button while a refresh is running", async () => {
+      renderTable();
+      await screen.findByText("Regular User");
+
+      let resolve: (v: unknown) => void = () => {};
+      (sdk.readUsersApiV1UsersGet as any).mockReturnValue(
+        new Promise((r) => {
+          resolve = r;
+        }),
+      );
+      const button = screen.getByRole("button", { name: /Refresh users/i });
+      fireEvent.click(button);
+
+      await waitFor(() => expect(button).toBeDisabled());
+      resolve({
+        data: { items: mockUsers, total: 15, page: 1, size: 10, pages: 2 },
+      });
+      await waitFor(() => expect(button).not.toBeDisabled());
+    });
+
+    it("moves back to the last page when the current one disappears", async () => {
+      renderTable();
+      await screen.findByText("Regular User");
+
+      // The list shrinks to one page, e.g. after users were deleted elsewhere
+      (sdk.readUsersApiV1UsersGet as any).mockResolvedValue({
+        data: { items: mockUsers, total: 4, page: 2, size: 10, pages: 1 },
+      });
+      fireEvent.click(screen.getByLabelText(/next page/i));
+
+      await waitFor(() => {
+        expect(sdk.readUsersApiV1UsersGet).toHaveBeenLastCalledWith({
+          query: { page: 1, size: 10 },
+        });
+      });
+    });
   });
 });

@@ -1,6 +1,24 @@
 import React from "react";
 import { TopUser } from "../../../types/dashboard";
 import { Trophy, User } from "lucide-react";
+import { cn } from "../../../lib/utils";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../../ui/card";
+import { Skeleton } from "../../ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../ui/table";
 
 interface UserLeaderboardProps {
   users: TopUser[];
@@ -12,87 +30,72 @@ const UserLeaderboard: React.FC<UserLeaderboardProps> = ({
   loading,
 }) => {
   if (loading) {
-    return <div className="h-80 bg-muted animate-pulse rounded-3xl" />;
+    return <Skeleton className="h-80 rounded-xl" />;
   }
 
   return (
-    <div className="bg-card border border-border rounded-3xl overflow-hidden h-full flex flex-col">
-      <div className="p-8 border-b border-border flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold text-foreground">
-            User Power Rankings
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Top contributors based on platform interaction
-          </p>
-        </div>
-        <div className="p-3 bg-amber-500/10 rounded-xl">
-          <Trophy className="w-6 h-6 text-amber-500" />
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-auto">
-        <table className="w-full text-left">
-          <thead>
-            <tr className="bg-muted/50">
-              <th className="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                Rank
-              </th>
-              <th className="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                User
-              </th>
-              <th className="px-8 py-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground text-right">
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-800/50">
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle className="text-lg">User Power Rankings</CardTitle>
+        <CardDescription>
+          Top contributors based on platform interaction
+        </CardDescription>
+        <CardAction>
+          <div className="rounded-lg bg-warning/10 p-2.5 text-warning">
+            <Trophy className="size-5" />
+          </div>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex-1">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-16 pl-0">Rank</TableHead>
+              <TableHead>User</TableHead>
+              <TableHead className="pr-0 text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {users.map((u, idx) => (
-              <tr
-                key={u.email}
-                className="group hover:bg-[var(--accent-bg)] transition-colors"
-              >
-                <td className="px-8 py-4">
-                  <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-black ${
+              <TableRow key={u.email}>
+                <TableCell className="pl-0">
+                  <span
+                    className={cn(
+                      "flex size-7 items-center justify-center rounded-md text-xs font-semibold tabular-nums",
                       idx === 0
-                        ? "bg-amber-500 text-white"
-                        : idx === 1
-                          ? "bg-slate-400 text-white"
-                          : idx === 2
-                            ? "bg-orange-400 text-white"
-                            : "bg-muted text-muted-foreground"
-                    }`}
+                        ? "bg-warning text-warning-foreground"
+                        : idx < 3
+                          ? "bg-warning/10 text-warning"
+                          : "bg-muted text-muted-foreground",
+                    )}
                   >
                     {idx + 1}
-                  </div>
-                </td>
-                <td className="px-8 py-4">
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
-                      <User className="w-5 h-5 text-primary" />
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <User className="size-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-foreground truncate">
+                      <p className="truncate font-medium text-foreground">
                         {u.full_name || "Anonymous"}
                       </p>
-                      <p className="text-xs text-muted-foreground truncate">
+                      <p className="truncate text-xs text-muted-foreground">
                         {u.email}
                       </p>
                     </div>
                   </div>
-                </td>
-                <td className="px-8 py-4 text-right">
-                  <span className="text-lg font-black text-primary tabular-nums">
-                    {u.count?.toLocaleString() ?? 0}
-                  </span>
-                </td>
-              </tr>
+                </TableCell>
+                <TableCell className="pr-0 text-right font-semibold text-primary tabular-nums">
+                  {u.count?.toLocaleString() ?? 0}
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
   );
 };
 
