@@ -4,123 +4,131 @@ title: Architecture Overview
 sidebar_label: Architecture
 ---
 
-This page provides an architectural deep dive into the frontend template, detailing folder layouts, execution lifecycles, routing definitions, global state handlers, and the styling system.
+This page covers the folder layout, startup sequence, routing and styling.
 
 ---
 
 ## 📂 Project Directory Structure
 
-The structure organizes standard react components, styling, SDK systems, and environments cleanly:
-
 ```text
-├── .env.example              # Template for configuring environment variables
-├── .nvmrc                    # Enforces Node.js v22.14.0 execution version
-├── openapi-ts.config.ts      # Configuration configuration for Hey API client generation
-├── package.json              # Defines NPM scripts and active dependency tree
-├── tsconfig.json             # Root TypeScript compilation preferences
-├── vite.config.js            # Configuration settings for Vite 8 and Tailwind plugins
+├── .env.example              # Template for environment variables
+├── .nvmrc                    # Node.js version (22.14.0)
+├── docs-site/                # This Docusaurus site
+├── openapi.json              # Committed backend API schema
+├── openapi-ts.config.ts      # API client generator configuration
+├── package.json              # Scripts and dependencies
+├── scripts/                  # Utility scripts (README coverage update)
+├── tsconfig.json             # TypeScript configuration
+├── vercel.json               # SPA rewrite for Vercel
+├── vite.config.js            # Vite, Tailwind and Vitest configuration
 └── src
-    ├── App.test.tsx          # Root unit test validation
-    ├── App.tsx               # Orchestrates global context wraps and route endpoints
-    ├── env.ts                # Runtime Zod validation structure for environment variables
-    ├── index.css             # Root Tailwind CSS 4 setup and global variables
-    ├── main.tsx              # Application index entry point
-    ├── test-utils.tsx        # Common testing mock contexts wrapper
-    ├── client                # Auto-generated API client files
-    │   ├── @tanstack         # Generated React Query hooks
-    │   ├── core              # Native fetch wrappers and headers orchestration
-    │   └── sdk.gen.ts        # Type-safe client endpoints file
-    ├── components            # Visual layouts and pages
-    │   ├── Login.tsx         # Combined authorization/registration view
-    │   ├── Dashboard.tsx     # Workspace selector for user tasks or admin lists
-    │   ├── Profile.tsx       # Account manager (delete operations, updates)
-    │   ├── admin             # Components managing user lists and administrator profiles
-    │   ├── auth              # Route security gates (ProtectedRoute)
-    │   ├── layout            # Scaffolds (DashboardLayout, Sidebar)
-    │   ├── tasks             # Component items rendering tasks lists and item cards
-    │   └── ui                # Shadcn primitives (Card, Button, Input, Modal, Label)
-    ├── contexts              # Multi-component state providers (Auth, Theme)
-    ├── lib                   # General helper functions (Error handlers, Auth cookies)
-    └── types                 # Custom internal interface mappings
+    ├── App.tsx               # Providers and routes
+    ├── config.ts             # API base URL helper
+    ├── env.ts                # Environment validation (Zod)
+    ├── index.css             # Tailwind CSS 4 setup and theme variables
+    ├── main.tsx              # Entry point
+    ├── test-utils.tsx        # Test render helper
+    ├── assets                # Images
+    ├── client                # Generated API client (do not edit)
+    │   ├── @tanstack         # TanStack Query option helpers
+    │   ├── client            # Fetch client
+    │   ├── core              # Shared client internals
+    │   ├── sdk.gen.ts        # One function per endpoint
+    │   └── types.gen.ts      # Request and response types
+    ├── components
+    │   ├── Login.tsx         # Sign-in and sign-up
+    │   ├── Dashboard.tsx     # Chooses the task or admin view
+    │   ├── Profile.tsx       # Name and password settings
+    │   ├── ErrorBoundary.tsx # Catches render errors
+    │   ├── ThemeToggle.tsx   # Theme controls
+    │   ├── admin             # Admin tabs, user table, dialogs, metrics, logs
+    │   ├── auth              # ProtectedRoute and password recovery pages
+    │   ├── layout            # DashboardLayout and Sidebar
+    │   ├── tasks             # Task view, board, cards and form
+    │   └── ui                # shadcn/ui-style primitives
+    ├── contexts              # AuthContext and ThemeContext
+    ├── lib                   # Auth/token handling, errors, charts, utilities
+    ├── test                  # Vitest setup
+    └── types                 # Hand-written types
 ```
+
+Tests sit next to the code they cover, as `*.test.ts(x)` files.
 
 ---
 
-## ⚡ Execution Lifecycle & Entry Points
-
-The application initialization follows a predictable, fail-safe path starting from the DOM layer to React rendering:
+## ⚡ Startup Sequence
 
 ```mermaid
 graph TD
     A[index.html] -->|Loads| B[src/main.tsx]
-    B -->|1. Runs| C[auth.initialize]
-    B -->|2. Runs| D[Zod Environment Parse src/env.ts]
-    B -->|3. Boots| E[QueryClient & React Query DevTools]
-    B -->|4. Renders| F[src/App.tsx]
-    F -->|5. Registers| G[ErrorBoundary]
-    G -->|6. Injects| H[ThemeProvider]
-    H -->|7. Injects| I[AuthProvider]
-    I -->|8. Matches| J[BrowserRouter & Routes]
+    B -->|1. Imports are evaluated| D[src/env.ts validates the environment]
+    D -->|2. Runs| C[auth.initialize]
+    C -->|3. Creates| E[QueryClient]
+    E -->|4. Renders| Q[QueryClientProvider and Query DevTools]
+    Q --> F[App]
+    F --> G[ErrorBoundary]
+    G --> H[ThemeProvider]
+    H --> I[AuthProvider]
+    H --> T[Toaster]
+    I --> J[BrowserRouter and Routes]
 ```
 
 ### 1. `src/main.tsx`
 
-- Initializes client auth hooks: `auth.initialize()` fetches the local token from localStorage and configures global fetch header authorizations.
-- Instantiates the global `QueryClient` setting a default query `staleTime` of 5 minutes, query retries to 1, and disabling background window refetch queries (`refetchOnWindowFocus: false`).
-- Injects the `QueryClientProvider` and renders the tree.
+- Calls `auth.initialize()`, which sets the API client's base URL, installs `authFetch` and adds the stored token, if any.
+- Creates the `QueryClient`: `staleTime` of 5 minutes, 1 retry and `refetchOnWindowFocus: false`.
+- Renders the app inside `QueryClientProvider`.
 
 ### 2. `src/App.tsx`
 
-- Acts as the central router and layout controller.
-- Surrounds application nodes with an `ErrorBoundary` component to isolate runtime render failures.
-- Nests the `ThemeProvider` and `AuthProvider` providers before dispatching browser routes.
+- Wraps the app in `ErrorBoundary`, `ThemeProvider` and `AuthProvider`.
+- Defines the routes and the access-denied dialog.
+
+An invalid environment fails during step 1, before React renders, so `ErrorBoundary` does not catch it. The error appears in the browser console.
 
 ---
 
-## 🛣️ Declarative Routing (React Router 7)
+## 🛣️ Routing (React Router 7)
 
-Routes are managed using declarative mapping logic in `src/App.tsx`:
+| Path               | Access              | Shows                               |
+| :----------------- | :------------------ | :---------------------------------- |
+| `/login`           | Public              | Sign-in and sign-up                 |
+| `/forgot-password` | Public              | Request a password reset email      |
+| `/reset-password`  | Public (with token) | Set a new password                  |
+| `/`                | Signed in           | `Dashboard`                         |
+| `/profile`         | Signed in           | `Profile` inside the sidebar layout |
+| `/users`           | `ADMIN` or `SUPER`  | `Dashboard` on the Users tab        |
+| `*`                | —                   | Redirects to `/`                    |
 
-- **Public Access**: `/login` points directly to the auth gate screen.
-- **Default Landing Route**: `/` resolves a `ProtectedRoute` wrapping the main user/admin `Dashboard`.
-- **Profile Account Lifecycle**: `/profile` points to a `ProtectedRoute` nesting `ProtectedLayout` (which configures the sidebar skeleton) surrounding the active `Profile` dashboard.
-- **Administrative Dashboard**: `/users` provides route-level gate constraints by requiring the user role `Role.ADMIN` inside the `ProtectedRoute` attributes.
-- **Redirect Gate**: Non-matching routes (`*`) are routed back to the index page (`/`) using a browser redirect component.
+Signed-in routes use [`ProtectedRoute`](authentication.md#️-route-guards-protectedroute).
 
 ---
 
-## 🎨 Styling System (Tailwind CSS 4 + Shadcn)
+## 🎨 Styling (Tailwind CSS 4 + shadcn/ui)
 
-The user interface implements the latest **Tailwind CSS 4** standard, which simplifies style definition via direct CSS directives rather than complex configuration files.
+### 1. Setup
 
-### 1. Root Integration
+`src/index.css` imports `tailwindcss` and `tw-animate-css`. Vite processes it with the `@tailwindcss/vite` plugin. The self-hosted Geist fonts are imported in `main.tsx`.
 
-Vite loads `@import "tailwindcss";` in `src/index.css` alongside `@tailwindcss/vite` plugin compilation.
+### 2. Theme Variables
 
-### 2. CSS Custom Theme Declarations (`@theme`)
-
-Tailwind 4 custom variables map CSS variables directly into tailwind classes inside the `@theme` block:
+An `@theme inline` block maps CSS variables to Tailwind color, font and radius utilities:
 
 ```css
-@theme {
+@theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
   --color-primary: var(--primary);
-  --color-ring: var(--ring);
+  /* … */
 }
 ```
 
-### 3. Harmonic Color Palette (Light & Dark Schemes)
+### 3. Light and Dark Colors
 
-Adaptive schemes are configured directly via CSS custom variables in `:root` and `.dark` blocks:
+Colors are defined in **OKLCH** in two blocks, `:root` (light) and `.dark`. For example, `--primary` is `oklch(0.51 0.24 277)` in light mode and `oklch(0.72 0.16 277)` in dark mode. Change colors in `src/index.css` rather than hardcoding them in components.
 
-- **Light Theme (`:root`)**: Active by default. Employs soft whites and slates (`--background: #ffffff`, `--primary: #6366f1` Indigo, `--muted-foreground: #64748b`).
-- **Dark Theme (`.dark`)**: Triggered by appending the `.dark` class to the document root element. Employs a premium slate-midnight color system (`--background: #020617`, `--card: #0f172a`, `--primary: #818cf8`, `--border: #1e293b`).
+A `@custom-variant` makes Tailwind's `dark:` utilities follow the `.dark` class. `ThemeProvider` sets that class from the chosen theme. The default is **system**, and the choice is saved in `localStorage` as `MobiTrendz-theme`. In system mode, a change to the OS theme applies after the page reloads.
 
-### 4. Interactive & Micro-Animation Tokens
+### 4. Motion
 
-The framework includes helper classes to support visual transitions:
-
-- **Glassmorphism CSS Class**: `.glass` applies structural blur effects (`backdrop-filter: blur(8px)`) coupled with light boundary lines.
-- **Color Fades**: The body element declares `transition-colors duration-300` to smoothly transition light and dark mode switches.
+Entrance and exit animations come from `tw-animate-css` and are disabled when the OS asks for reduced motion. That setting does not affect spinners, skeletons or the `framer-motion` animations in the theme toggle.

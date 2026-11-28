@@ -124,13 +124,18 @@ const UserTaskView = () => {
     const nextStatus: ToDoStatus =
       todo.status === "completed" ? "pending" : "completed";
     try {
-      await updateTodoApiV1TodosIdPatch({
+      const response = await updateTodoApiV1TodosIdPatch({
         path: { id: todo.id },
         body: { status: nextStatus },
       });
+      if (response?.error) {
+        toast.error(extractApiError(response.error));
+        return;
+      }
       await fetchTodos();
     } catch (error) {
       console.error("Failed to update status:", error);
+      toast.error(extractApiError(error));
     }
   };
 
