@@ -2,9 +2,9 @@
 
 ![Frontend Code Quality](https://github.com/mobitrendz/react-frontend-template/actions/workflows/frontend.yml/badge.svg?branch=develop)
 ![Test Coverage](https://github.com/mobitrendz/react-frontend-template/actions/workflows/coverage.yml/badge.svg?branch=develop)
-![Coverage Percentage](https://img.shields.io/badge/coverage-92.66%25-brightgreen)
+![Coverage Percentage](https://img.shields.io/badge/coverage-93.38%25-brightgreen)
 
-A modern, high-performance full-stack template featuring a React 19 frontend and a FastAPI backend. Optimized for **2026 industry standards**, this template is pre-configured with a premium design system, TanStack Query orchestration, and comprehensive unit testing.
+A React 19 frontend template that pairs with the [FastAPI Backend Template](https://github.com/mobitrendz/fastapi-backend-template). It includes authentication, task management, role-based administration, a generated API client and unit tests.
 
 ### 🔗 Related Repositories & Documentation
 
@@ -25,35 +25,34 @@ A modern, high-performance full-stack template featuring a React 19 frontend and
 - **Validation**: Zod
 - **Testing**: Vitest + RTL
 
-## 🏗️ 2026 Modern Standards
+## 🏗️ Design Choices
 
-This template goes beyond basic boilerplate by implementing high-performance patterns:
-
-- **🔄 Server State Orchestration**: Powered by **TanStack Query** for automatic caching, background revalidation, and built-in loading/error management.
-- **🛡️ Fail-Safe Environment**: **Zod-validated** configuration ensures the app never starts with missing or invalid environment variables.
-- **🎨 Premium UI Framework**: Built on **shadcn/ui** and **Tailwind CSS 4**, featuring glassmorphism, adaptive dark mode, and Lucide-powered iconography.
-- **🧬 Contract-First SDK**: Type-safe API client generated directly from your FastAPI OpenAPI schema.
+- **🔄 Server State**: **TanStack Query** is set up for caching, loading and error state. The admin user list and activity views and the sign-in forms use it; other screens call the SDK directly.
+- **🛡️ Environment Validation**: **Zod** validates `VITE_API_URL` and `VITE_ENV` when the app loads. Missing values use defaults; invalid values stop the app.
+- **🎨 UI**: **shadcn/ui** and **Tailwind CSS 4**, with light, dark and system themes and Lucide icons.
+- **🧬 Contract-First SDK**: A typed API client generated from the FastAPI OpenAPI schema.
 
 ## 🚀 Key Features
 
 ### 💻 Frontend & User Experience
 
-- **🔒 Secure Authentication**: Robust login/signup flow with JWT persistence and public registration support.
-- **🛣 Multi-Page Architecture**: Seamless navigation between Dashboard and Profile using React Router 7.
-- **✅ Advanced Task Management**: Inline editing, priority filtering, and real-time search for tasks.
-- **👤 Account Lifecycle**: Secure account deletion with password verification and automated task cleanup.
-- **🌓 Adaptive Design**: Premium dark-mode design system with modern micro-animations.
+- **🔒 Authentication**: Sign-in, public sign-up, password recovery and reset, and automatic access-token refresh.
+- **🛣 Routing**: Dashboard, profile, user administration and password recovery pages with React Router 7.
+- **✅ Task Management**: Create, edit, complete and delete tasks with a priority, status and due date. Search covers the loaded tasks.
+- **👤 Account Settings**: Update your name and change your password. Users cannot delete their own account; an administrator with permission to manage it must do so.
+- **🌓 Themes**: Light, dark and system modes.
 
 ### 🛠 Administrative Controls
 
-- **👥 User Management**: Powerful admin dashboard to manage all system users.
-- **⚡ Status Control**: Instant activation/deactivation of user accounts with visual feedback.
-- **➕ Admin Creation**: Create new administrative accounts directly from the control center.
-- **🔍 Search & Filter**: Sophisticated user searching and role-based filtering.
+- **👥 User Management**: An admin view of the accounts your role can see. `SUPER` users also get system metrics and error logs.
+- **⚡ Status Control**: Activate or deactivate accounts. A `SUPER` user can manage any other account; an `ADMIN` only regular users.
+- **➕ Account Creation**: A `SUPER` user creates administrator accounts; an `ADMIN` creates regular user accounts.
+- **🗑️ Account Deletion**: Administrators delete accounts they are allowed to manage, after re-entering their own password. The user's tasks are deleted too.
+- **🔍 Search & Filter**: Search users and filter them by role, within the current page of results.
 
 ## 🧪 Unit Testing & Quality Assurance
 
-The project maintains high standards for reliability with a comprehensive test suite and automated quality gates.
+Tests run with Vitest. Pre-commit hooks and CI enforce [coverage thresholds](./docs-site/docs/testing.md#-code-coverage).
 
 ### Test Coverage Status
 
@@ -61,98 +60,92 @@ The project maintains high standards for reliability with a comprehensive test s
 
 | Category       | Coverage   |
 | :------------- | :--------- |
-| **Statements** | **92.66%** |
-| **Lines**      | **93.98%** |
-| **Functions**  | **90.47%** |
-| **Branches**   | **84.46%** |
+| **Statements** | **93.38%** |
+| **Lines**      | **94.72%** |
+| **Functions**  | **93.91%** |
+| **Branches**   | **86.04%** |
 
 <!-- END_COVERAGE_TABLE -->
 
-### Test Coverage Details
+The badge and table are **not** updated automatically. To refresh them:
 
-Our test suite covers critical user flows and administrative edge cases:
+```bash
+npm run test:coverage && node scripts/update-readme.js && npx prettier --write README.md
+```
 
-- **🔐 Authentication**: Full coverage for login, token persistence, and role-based route protection.
-- **👤 Profile Management**: Testing for user details updates, password changes, and account deletion flows.
-- **✅ Task Operations**: Comprehensive testing of Task CRUD, filtering, and real-time search functionality.
-- **🛠️ Admin Controls**:
-  - **User Management**: Creation, deletion, and status toggling for administrative and regular accounts.
-  - **System Intelligence**: Metrics visualization, server health monitoring, and request success ratios.
-- **🛡️ Error Handling**: Robust testing of global Error Boundaries and API error extraction logic.
+### What the Tests Cover
+
+- **🔐 Authentication**: Sign-in, token handling, password recovery and route protection.
+- **👤 Profile**: Profile updates and password changes, and that no self-service account deletion is offered.
+- **✅ Tasks**: Task creation, editing, deletion and search.
+- **🛠️ Administration**: User creation, deletion and status changes, system metrics and error logs.
+- **🛡️ Error Handling**: The error boundary and API error extraction.
 
 ### Testing Stack
 
-- **Vitest**: A blazing fast unit test framework powered by Vite.
-- **React Testing Library**: The industry standard for testing component behavior.
-- **JSDOM**: Modern browser environment simulation.
+- **Vitest** with **React Testing Library** and **JSDOM**.
 
 ### Testing Workflow
 
-To maintain our high reliability standards, follow these steps during development:
-
-1.  **Watch Mode**: Best for active development.
+1.  **Watch Mode**:
     ```bash
     npm test
     ```
-2.  **Full Validation**: Run the entire suite once (used in pre-commit).
+2.  **Full Run with Thresholds** (what the pre-commit hook runs):
     ```bash
     npm run test:run
     ```
-3.  **Coverage Report**: Generate a detailed HTML report in `/coverage`.
+3.  **Coverage Report** (HTML report in `/coverage`; does not enforce thresholds):
     ```bash
     npm run test:coverage
     ```
-4.  **Formatting Check**: Verify code style without applying fixes.
+4.  **Formatting Check**:
     ```bash
     npm run format:check
-    ```
-5.  **UI Debugging**: Vitest provides a powerful UI for visualizing test flows.
-    ```bash
-    npx vitest --ui
     ```
 
 ## 🛡️ Automated Quality Checks
 
-### CI/CD API Guardrails
+### API Client Sync Check
 
-Our **GitHub Actions** workflow (`frontend.yml`) includes an automated **API Sync Check**. If the backend schema changes without a corresponding frontend SDK update (`npm run generate-client`), the CI pipeline will fail, preventing broken contracts from reaching production.
+The `frontend.yml` GitHub Actions workflow regenerates the client from the committed `openapi.json` and fails if `src/client` changes. It **does not** compare against a running or newer backend: after a backend change, [update `openapi.json`](./docs-site/docs/api.md#-updating-after-a-backend-change) first.
 
 ### Local Git Hooks
 
-Before every commit, **pre-commit** runs ESLint, Prettier, and TypeScript type-checks to ensure only high-quality code enters the repository. This ensures absolute consistency with our CI/CD standards.
+Once installed, **pre-commit** runs file hygiene checks, Prettier, ESLint, TypeScript type-checking and the tests with coverage thresholds. Hooks run only when matching files are staged. CI runs them on all files.
 
 ## 🏁 Getting Started
 
 ### Prerequisites
 
-1.  **Node.js**: v22.14.0 (locked via `.nvmrc`).
-2.  **Python**: 3.12+ (required for `pre-commit`).
-3.  **Backend**: FastAPI backend running (default: `http://localhost:8000`).
+1.  **Node.js**: the version in `.nvmrc` (22.14.0).
+2.  **pre-commit**: needed only for the Git hooks. It requires Python; CI uses 3.12.
+3.  **Backend**: the FastAPI backend running (default: `http://localhost:8000`).
 
 ### 🚀 Quick Start
-
-Get up and running in less than 60 seconds. This template is designed for **Zero-Config** local development.
 
 1.  **Install dependencies**:
     ```bash
     npm install
-    pre-commit install
     ```
-2.  **Generate the API Client**:
-    ```bash
-    npm run generate-client
-    ```
-3.  **Start development**:
+2.  **Start development**:
     ```bash
     npm run dev
     ```
+3.  **Optional, set up the Git hooks**:
+    ```bash
+    pipx install pre-commit   # or: uv tool install pre-commit
+    pre-commit install
+    ```
+
+The API client is already committed. You only need `npm run generate-client` after the API schema changes.
 
 > [!TIP]
-> The app defaults to `http://localhost:8000` for the backend. To customize this or other settings, see the [Environment Configuration](#-environment-configuration) section below.
+> The app defaults to `http://localhost:8000` for the backend. To change this, see the [Environment Configuration](#-environment-configuration) section below.
 
 ## ⚙️ Environment Configuration
 
-While the app works out-of-the-box with sensible defaults, you can customize your environment by creating a `.env` file:
+The defaults work for local development. To change them, create a `.env` file:
 
 ```bash
 cp .env.example .env
@@ -160,40 +153,46 @@ cp .env.example .env
 
 ### Configuration Options
 
-| Variable                | Description                            | Default                 |
-| :---------------------- | :------------------------------------- | :---------------------- |
-| `VITE_API_URL`          | The base URL for your FastAPI backend. | `http://localhost:8000` |
-| `VITE_ENV`              | Current execution environment.         | `development`           |
-| `VITE_ENABLE_ANALYTICS` | Toggle for premium analytics tracking. | `false`                 |
+| Variable       | Description                            | Default                 |
+| :------------- | :------------------------------------- | :---------------------- |
+| `VITE_API_URL` | The base URL for your FastAPI backend. | `http://localhost:8000` |
+| `VITE_ENV`     | Current execution environment.         | `development`           |
 
 ## 🧬 API Integration (@hey-api/openapi-ts)
 
-This project uses `@hey-api/openapi-ts` to generate a type-safe SDK. We've enhanced this with **TanStack Query** support for a declarative data-fetching experience.
+This project uses `@hey-api/openapi-ts` to generate a typed SDK, with **TanStack Query** support.
 
 ### Usage Example
 
+For each endpoint, the generator also emits TanStack Query **option helpers** that you pass to `useQuery` or `useMutation`:
+
 ```typescript
 import { useQuery } from "@tanstack/react-query";
-import { readTodosApiV1TodosGet } from "./client/sdk.gen";
+import { readTodosApiV1TodosGetOptions } from "./client/@tanstack/react-query.gen";
 
-const { data, isLoading, error } = useQuery({
-  queryKey: ["todos"],
-  queryFn: () => readTodosApiV1TodosGet(),
-});
+const { data, isLoading, error } = useQuery(
+  readTodosApiV1TodosGetOptions({ query: { skip: 0, limit: 100 } }),
+);
+// data?.data is the list of tasks; data?.count is the total
 ```
+
+> [!IMPORTANT]
+> Calling an SDK function such as `readTodosApiV1TodosGet()` directly does **not** throw on an HTTP error. It returns `{ data, error }`. If you call it inside your own `queryFn`, throw the `error` (or pass `throwOnError: true`), or TanStack Query treats the failed request as a success. The option helpers already do this.
+
+See [API & SDK Integration](./docs-site/docs/api.md) for mutations and the direct SDK style.
 
 ## 📂 Project Structure
 
 - `docs-site/`: Docusaurus documentation website source code and markdown guides.
-- `src/client/`: Auto-generated API client and TanStack Query hooks.
+- `src/client/`: Auto-generated API client and TanStack Query option helpers.
 - `src/components/ui/`: shadcn/ui primitives (Button, Input, Card, etc.).
-- `src/lib/`: Shared utilities (Auth logic, error handling, env validation).
+- `src/lib/`: Shared utilities (authentication, error handling, class names, chart styling).
 - `src/env.ts`: Zod-validated environment schema.
 - `src/index.css`: Tailwind 4 design system.
 
 ## 📖 Developer Documentation (Docusaurus)
 
-We maintain detailed developer documentation inside the `/docs-site` directory, powered by **Docusaurus**.
+Developer documentation lives in `/docs-site` and is built with **Docusaurus**.
 
 The live hosted version of this documentation is available at **[https://mobitrendz.github.io/react-frontend-template/](https://mobitrendz.github.io/react-frontend-template/)**.
 
@@ -212,7 +211,7 @@ npm run docs:clear
 
 ---
 
-Built with ❤️ for rapid full-stack development. Refer to [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidelines.
+Refer to [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidelines.
 
 ## 📋 Release Notes
 
@@ -224,4 +223,4 @@ This project is licensed under the MIT License.
 
 ## 💡 Inspiration
 
-This project is heavily inspired by the official [full-stack-fastapi-template](https://github.com/fastapi/full-stack-fastapi-template) in the FastAPI repository. It builds upon those foundational concepts, incorporating modern toolchain upgrades, enhanced observability, and AI-optimized developer workflows.
+This project is heavily inspired by the official [full-stack-fastapi-template](https://github.com/fastapi/full-stack-fastapi-template) in the FastAPI repository. It builds on those concepts with a newer toolchain.

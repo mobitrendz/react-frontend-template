@@ -10,62 +10,49 @@ Follow this guide to set up, configure, and launch the frontend environment on y
 
 ## Prerequisites
 
-Before beginning, make sure your machine meets the following environment specifications:
-
-1.  **Node.js**: `v22.14.0` (Strictly enforced via `.nvmrc`).
-2.  **npm**: Packaged with Node (v10+ recommended).
-3.  **Python**: `3.12+` (Required to initialize the local Git pre-commit hooks).
-4.  **Running Backend**: A running instance of the FastAPI backend (usually listens at `http://localhost:8000`).
+1.  **Node.js**: the version in `.nvmrc` (`22.14.0`). Version managers such as `nvm` read this file; npm does not enforce it.
+2.  **npm**: v10 or later.
+3.  **pre-commit**: needed only for the Git hooks. It requires Python; CI uses 3.12.
+4.  **Running backend**: the FastAPI backend (by default at `http://localhost:8000`).
 
 ---
 
-## Quick Start Installation
+## Quick Start
 
-Execute the following commands in your shell to clone and configure the project:
+Clone the repository, then run these from the project root.
 
-### 1. Install Project Dependencies
-
-Run `npm install` at the project root to fetch all Node modules:
+### 1. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 2. Configure Git Hooks (Optional but Recommended)
-
-The project utilizes Python-based `pre-commit` hook configurations to enforce styling and linting standards before commits are processed:
-
-```bash
-pre-commit install
-```
-
-### 3. Synchronize the OpenAPI Client
-
-Generate the contract-first SDK classes and TanStack hooks from the active backend schema:
-
-```bash
-npm run generate-client
-```
-
-:::note
-If your backend is running on a port other than `8000`, verify the backend setup or define the `VITE_API_URL` configuration environment variable before running this command.
-:::
-
-### 4. Start the Vite Development Server
-
-Start the local server with hot module reloading (HMR) active:
+### 2. Start the Development Server
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser to interact with the application.
+Open [http://localhost:5173](http://localhost:5173).
+
+### 3. Set Up Git Hooks (Optional but Recommended)
+
+Install [pre-commit](https://pre-commit.com/), then enable the hooks for this repository:
+
+```bash
+pipx install pre-commit   # or: uv tool install pre-commit
+pre-commit install
+```
+
+:::note
+The generated API client is committed, so there is no generation step during setup. See [Updating After a Backend Change](api.md#-updating-after-a-backend-change).
+:::
 
 ---
 
 ## ⚙️ Environment Configuration
 
-The application validates all configuration inputs at start time using a Zod schema configured in [src/env.ts](file:///Users/sreerajsreenivasan/Sree/Learn/react/react-frontend-template/src/env.ts).
+[src/env.ts](https://github.com/mobitrendz/react-frontend-template/blob/develop/src/env.ts) validates the variables below with Zod when the app loads. Missing values use the defaults. An invalid value throws an error and the app does not render.
 
 ### Setting up the Environment
 
@@ -77,25 +64,37 @@ cp .env.example .env
 
 ### Configuration Parameters
 
-The following table details the variables available for customization in your `.env` file:
+| Variable Name  | Required | Default Value           | Description                                                                                       |
+| :------------- | :------- | :---------------------- | :------------------------------------------------------------------------------------------------ |
+| `VITE_API_URL` | No       | `http://localhost:8000` | Base URL of the FastAPI backend.                                                                  |
+| `VITE_ENV`     | No       | `development`           | `development`, `production` or `test`. It is validated, but nothing else in the app reads it yet. |
 
-| Variable Name           | Required | Default Value           | Description                                                               |
-| :---------------------- | :------- | :---------------------- | :------------------------------------------------------------------------ |
-| `VITE_API_URL`          | No       | `http://localhost:8000` | The primary endpoint URL where your FastAPI backend resides.              |
-| `VITE_ENV`              | No       | `development`           | Defines the execution mode. Options: `development`, `production`, `test`. |
-| `VITE_ENABLE_ANALYTICS` | No       | `false`                 | A feature flag toggle to activate or deactivate frontend event reporting. |
+Vite builds these values into the bundle, so set them **before** building. They are visible to anyone using the app: never put secrets in them.
 
 ---
 
-## 🛠️ Main CLI Commands
+## 🛠️ Main Commands
 
-Use these package manager scripts to maintain and build the codebase:
+- **`npm run dev`**: Starts the Vite development server.
+- **`npm run build`**: Type-checks, then builds static files into `dist/`.
+- **`npm run preview`**: Serves the built files locally.
+- **`npm run generate-client`**: Regenerates `src/client/` from the OpenAPI schema.
+- **`npm test`**: Runs Vitest in watch mode.
+- **`npm run test:run`**: Runs the tests once and enforces coverage thresholds.
+- **`npm run test:coverage`**: Runs the tests once and writes a coverage report to `coverage/`.
+- **`npm run type-check`**: Runs the TypeScript compiler without emitting files.
+- **`npm run lint`**: Runs ESLint.
+- **`npm run format`** / **`npm run format:check`**: Formats, or checks, files in `src/` with Prettier.
+- **`npm run docs:dev`** / **`npm run docs:build`**: Runs or builds this documentation site.
 
-- **`npm run dev`**: Starts the HMR Vite dev server.
-- **`npm run build`**: Type-checks the source code and builds optimized static assets into the `/dist` directory.
-- **`npm run generate-client`**: Executes the `@hey-api/openapi-ts` builder to parse backend schemas and write them to `src/client/`.
-- **`npm test`**: Launches the Vitest test suites in interactive watch mode.
-- **`npm run test:run`**: Executes the test suites once and validates that coverage thresholds match required limits.
-- **`npm run test:coverage`**: Runs all tests and outputs detailed code-coverage tables into `/coverage`.
-- **`npm run lint`**: Inspects files for patterns violating ESLint rules.
-- **`npm run format`**: Re-formats files using Prettier according to standard project conventions.
+---
+
+## 🚢 Deploying the App
+
+`npm run build` produces a static single-page app in `dist/`.
+
+- Set `VITE_API_URL` to your backend's public URL when building.
+- Configure the host to serve `index.html` for unknown paths, so that links such as `/reset-password` work. [vercel.json](https://github.com/mobitrendz/react-frontend-template/blob/develop/vercel.json) does this on Vercel.
+- In the backend template, set `FRONTEND_HOST` to the deployed app's URL. It is used in password reset links and is always an allowed CORS origin. Add any other origins to `BACKEND_CORS_ORIGINS`.
+
+This is separate from the documentation site, which [GitHub Actions deploys](testing.md#️-github-actions) to GitHub Pages.
