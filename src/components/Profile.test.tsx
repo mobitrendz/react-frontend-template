@@ -7,18 +7,8 @@ import { useAuth, Role } from "../contexts/AuthContext";
 
 // Mock the entire SDK
 vi.mock("../client/sdk.gen", () => ({
-  getCurrentUserApiV1LoginCurrentUserGet: vi.fn(() =>
-    Promise.resolve({ data: {} }),
-  ),
-  updateUserApiV1UsersIdPatch: vi.fn(() => Promise.resolve({ data: {} })),
-  deleteUserApiV1UsersIdDelete: vi.fn(() => Promise.resolve({ data: {} })),
-  readTodosApiV1TodosGet: vi.fn(() =>
-    Promise.resolve({ data: { data: [], count: 0 } }),
-  ),
-  deleteTodoApiV1TodosIdDelete: vi.fn(() => Promise.resolve({ data: {} })),
-  loginAccessTokenApiV1LoginAccessTokenPost: vi.fn(() =>
-    Promise.resolve({ data: {} }),
-  ),
+  readMeApiV1UsersMeGet: vi.fn(() => Promise.resolve({ data: {} })),
+  updateMeApiV1UsersMePatch: vi.fn(() => Promise.resolve({ data: {} })),
   updatePasswordApiV1UsersPasswordPatch: vi.fn(() =>
     Promise.resolve({ data: {} }),
   ),
@@ -68,7 +58,7 @@ describe("Profile Component", () => {
       setAccessDenied: vi.fn(),
       token: "fake-token",
     });
-    vi.mocked(sdk.getCurrentUserApiV1LoginCurrentUserGet).mockResolvedValue({
+    vi.mocked(sdk.readMeApiV1UsersMeGet).mockResolvedValue({
       data: mockUser,
     } as any);
     window.alert = vi.fn();
@@ -80,7 +70,7 @@ describe("Profile Component", () => {
   });
 
   it("handles profile update", async () => {
-    vi.mocked(sdk.updateUserApiV1UsersIdPatch).mockResolvedValue({
+    vi.mocked(sdk.updateMeApiV1UsersMePatch).mockResolvedValue({
       data: { ...mockUser, full_name: "John Updated" },
     } as any);
     render(
@@ -97,6 +87,31 @@ describe("Profile Component", () => {
     await waitFor(() => {
       expect(screen.getByText("John Updated")).toBeInTheDocument();
     });
+    expect(sdk.updateMeApiV1UsersMePatch).toHaveBeenCalledWith({
+      body: { full_name: "John Updated" },
+    });
+  });
+
+  it("shows the API error when the profile update fails", async () => {
+    vi.mocked(sdk.updateMeApiV1UsersMePatch).mockResolvedValue({
+      error: { status: 409, detail: "User with this email already exists" },
+    } as any);
+    render(
+      <MemoryRouter>
+        <Profile />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(await screen.findByText(/Edit Profile/i));
+    fireEvent.change(await screen.findByLabelText(/Full Name/i), {
+      target: { value: "Someone" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Save Changes/i }));
+
+    expect(
+      await screen.findByText(/User with this email already exists/i),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Full Name/i)).toBeInTheDocument();
   });
 
   it("handles password validation mismatch", async () => {
@@ -146,48 +161,36 @@ describe("Profile Component", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^Update Password$/i }));
 
-    // Check success message appears
-    expect(
-      await screen.findByText(/Password successfully updated!/i),
-    ).toBeInTheDocument();
-
-    // Check it disappears after 2 seconds
-    await waitFor(
-      () => {
-        expect(
-          screen.queryByText(/Password successfully updated!/i),
-        ).not.toBeInTheDocument();
-      },
-      { timeout: 3000 },
-    );
+    // Changing the password revokes every session, so the user is signed out
+    await waitFor(() => {
+      expect(mockLogout).toHaveBeenCalledWith("password_changed");
+    });
   });
 
-  it("handles deletion process", async () => {
-    vi.mocked(sdk.loginAccessTokenApiV1LoginAccessTokenPost).mockResolvedValue({
-      data: { access_token: "v" },
+  it("shows the API error returned for a wrong current password", async () => {
+    vi.mocked(sdk.updatePasswordApiV1UsersPasswordPatch).mockResolvedValue({
+      error: { status: 400, detail: "Incorrect password" },
     } as any);
-    vi.mocked(sdk.readTodosApiV1TodosGet).mockResolvedValue({
-      data: { data: [] },
-    } as any);
-    vi.mocked(sdk.deleteUserApiV1UsersIdDelete).mockResolvedValue({
-      data: {},
-    } as any);
-
     render(
       <MemoryRouter>
         <Profile />
       </MemoryRouter>,
     );
-    fireEvent.click(await screen.findByText(/Delete My Account/i));
 
-    const confirmInput = await screen.findByLabelText(/Verify Password/i);
-    fireEvent.change(confirmInput, { target: { value: "pass" } });
-    fireEvent.click(screen.getByRole("button", { name: /Confirm Deletion/i }));
-
-    await waitFor(() => {
-      expect(sdk.deleteUserApiV1UsersIdDelete).toHaveBeenCalled();
-      expect(mockLogout).toHaveBeenCalled();
+    fireEvent.click(await screen.findByText("Change Password"));
+    fireEvent.change(await screen.findByLabelText(/Current Password/i), {
+      target: { value: "wrong" },
     });
+    fireEvent.change(screen.getByLabelText(/^New Password$/i), {
+      target: { value: "new" },
+    });
+    fireEvent.change(screen.getByLabelText(/Confirm New Password/i), {
+      target: { value: "new" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^Update Password$/i }));
+
+    expect(await screen.findByText(/Incorrect password/i)).toBeInTheDocument();
+    expect(mockLogout).not.toHaveBeenCalled();
   });
 
   it("handles password update failure", async () => {
@@ -215,35 +218,6 @@ describe("Profile Component", () => {
     expect(await screen.findByText(/Incorrect password/i)).toBeInTheDocument();
   });
 
-  it("handles account deletion failure", async () => {
-    vi.mocked(sdk.loginAccessTokenApiV1LoginAccessTokenPost).mockResolvedValue({
-      data: { access_token: "v" },
-    } as any);
-    vi.mocked(sdk.readTodosApiV1TodosGet).mockResolvedValue({
-      data: { data: [] },
-    } as any);
-    vi.mocked(sdk.deleteUserApiV1UsersIdDelete).mockRejectedValue(
-      new Error("API Error"),
-    );
-
-    render(
-      <MemoryRouter>
-        <Profile />
-      </MemoryRouter>,
-    );
-    fireEvent.click(await screen.findByText(/Delete My Account/i));
-    fireEvent.change(await screen.findByLabelText(/Verify Password/i), {
-      target: { value: "pass" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /Confirm Deletion/i }));
-
-    await waitFor(() => {
-      expect(window.alert).toHaveBeenCalledWith(
-        expect.stringContaining("error occurred while deleting your account"),
-      );
-    });
-  });
-
   it("handles cancelling profile edit", async () => {
     render(
       <MemoryRouter>
@@ -268,47 +242,15 @@ describe("Profile Component", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("handles failed password verification for deletion", async () => {
-    vi.mocked(sdk.loginAccessTokenApiV1LoginAccessTokenPost).mockRejectedValue({
-      detail: "Invalid",
-    } as any);
+  it("does not offer self-service account deletion", async () => {
     render(
       <MemoryRouter>
         <Profile />
       </MemoryRouter>,
     );
 
-    fireEvent.click(await screen.findByText(/Delete My Account/i));
-    fireEvent.change(await screen.findByLabelText(/Verify Password/i), {
-      target: { value: "wrong" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /Confirm Deletion/i }));
-
-    expect(await screen.findByText(/Invalid password/i)).toBeInTheDocument();
-  });
-
-  it("handles account protection for super users", async () => {
-    vi.mocked(useAuth).mockReturnValue({
-      user: { ...mockUser, role: "super" } as any,
-      role: Role.SUPER,
-      isAuthenticated: true,
-      isLoading: false,
-      login: vi.fn(),
-      logout: vi.fn(),
-      hasPermission: vi.fn((r) => r === Role.SUPER),
-      accessDenied: false,
-      setAccessDenied: vi.fn(),
-      token: "fake-token",
-    });
-
-    render(
-      <MemoryRouter>
-        <Profile />
-      </MemoryRouter>,
-    );
-
-    expect(await screen.findByText(/Account Protection/i)).toBeInTheDocument();
-    expect(screen.getByText(/Delete My Account \(Disabled\)/i)).toBeDisabled();
-    expect(screen.queryByText("Danger Zone")).not.toBeInTheDocument();
+    expect(await screen.findByText(/Account Removal/i)).toBeInTheDocument();
+    expect(screen.getByText(/ask an administrator/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Delete My Account/i)).not.toBeInTheDocument();
   });
 });

@@ -14,14 +14,20 @@ export const ThemeToggle: React.FC = () => {
   ];
 
   return (
-    <div className="flex items-center bg-muted/50 p-1 rounded-xl border border-border/50">
+    <div
+      role="group"
+      aria-label="Theme"
+      className="flex w-fit items-center rounded-lg border bg-muted/50 p-1"
+    >
       {themes.map(({ name, icon: Icon }) => (
         <Button
           key={name}
           variant="ghost"
           size="sm"
           onClick={() => setTheme(name)}
-          className={`relative h-8 w-8 p-0 rounded-lg transition-all duration-300 ${
+          aria-label={`${name[0].toUpperCase()}${name.slice(1)} theme`}
+          aria-pressed={theme === name}
+          className={`relative size-8 p-0 rounded-md transition-all duration-300 ${
             theme === name
               ? "text-primary bg-background shadow-sm"
               : "text-muted-foreground hover:text-foreground"
@@ -31,7 +37,7 @@ export const ThemeToggle: React.FC = () => {
           {theme === name && (
             <motion.div
               layoutId="activeTheme"
-              className="absolute inset-0 bg-background rounded-lg shadow-sm"
+              className="absolute inset-0 rounded-md bg-background shadow-sm"
               transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
             />
           )}
@@ -49,7 +55,7 @@ export const ThemeToggleCompact: React.FC = () => {
       variant="ghost"
       size="icon"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="h-10 w-10 rounded-xl hover:bg-accent/10 hover:text-accent group"
+      className="size-10"
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -60,9 +66,9 @@ export const ThemeToggleCompact: React.FC = () => {
           transition={{ duration: 0.2 }}
         >
           {theme === "dark" ? (
-            <Moon className="h-5 w-5 text-indigo-400" />
+            <Moon className="size-5 text-primary" />
           ) : (
-            <Sun className="h-5 w-5 text-amber-500" />
+            <Sun className="size-5 text-warning" />
           )}
         </motion.div>
       </AnimatePresence>

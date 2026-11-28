@@ -1,6 +1,18 @@
 import React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { EndpointStats } from "../../../types/dashboard";
+import { chartTooltipStyle } from "../../../lib/chart";
+import { Badge } from "../../ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "../../ui/card";
+import { Skeleton } from "../../ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../ui/table";
 
 interface ActivityTableProps {
   endpoints: EndpointStats[];
@@ -16,117 +28,97 @@ const ActivityTable: React.FC<ActivityTableProps> = ({
   loading,
 }) => {
   const chartData = [
-    { name: "Success", value: successRate, color: "#10b981" },
-    { name: "Failure", value: failureRate, color: "#ef4444" },
+    { name: "Success", value: successRate, color: "var(--success)" },
+    { name: "Failure", value: failureRate, color: "var(--destructive)" },
   ];
 
   if (loading) {
-    return <div className="h-64 bg-muted animate-pulse rounded-2xl" />;
+    return <Skeleton className="h-64 rounded-xl" />;
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-      {/* Chart Section */}
-      <div className="bg-card border border-border p-6 rounded-2xl flex flex-col items-center">
-        <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-6 self-start">
-          Request Success Ratio
-        </h3>
-        <div className="w-full h-48">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={chartData}
-                innerRadius={60}
-                outerRadius={80}
-                paddingAngle={5}
-                dataKey="value"
-                stroke="none"
-              >
-                {chartData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "var(--popover)",
-                  border: "1px solid var(--border)",
-                  borderRadius: "12px",
-                  color: "var(--popover-foreground)",
-                  fontSize: "12px",
-                  fontWeight: "bold",
-                }}
-                itemStyle={{ color: "var(--popover-foreground)" }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
-        <div className="flex gap-8 mt-4">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-emerald-500" />
-            <span className="text-xs text-muted-foreground">
-              Success {successRate}%
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-red-500" />
-            <span className="text-xs text-muted-foreground">
-              Failure {failureRate}%
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Table Section */}
-      <div className="lg:col-span-2 bg-card border border-border p-6 rounded-2xl overflow-hidden">
-        <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-6">
-          Hot Endpoints
-        </h3>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="pb-3 text-xs font-black uppercase tracking-widest text-primary">
-                  Method
-                </th>
-                <th className="pb-3 text-xs font-black uppercase tracking-widest text-primary">
-                  Path
-                </th>
-                <th className="pb-3 text-xs font-black uppercase tracking-widest text-primary text-right">
-                  Hit Count
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {endpoints.map((ep, idx) => (
-                <tr
-                  key={idx}
-                  className="group hover:bg-accent/50 transition-colors"
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <Card>
+        <CardHeader>
+          <CardTitle>Request Success Ratio</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center">
+          <div className="h-48 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={chartData}
+                  innerRadius={60}
+                  outerRadius={80}
+                  paddingAngle={5}
+                  dataKey="value"
+                  stroke="none"
                 >
-                  <td className="py-4">
-                    <span
-                      className={`px-2 py-1 rounded-md text-[10px] font-black uppercase ${
+                  {chartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  contentStyle={chartTooltipStyle}
+                  itemStyle={{ color: "var(--popover-foreground)" }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-4 flex gap-6 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <span className="size-2.5 rounded-full bg-success" />
+              Success {successRate}%
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="size-2.5 rounded-full bg-destructive" />
+              Failure {failureRate}%
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle>Hot Endpoints</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-0">Method</TableHead>
+                <TableHead>Path</TableHead>
+                <TableHead className="pr-0 text-right">Hit Count</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {endpoints.map((ep, idx) => (
+                <TableRow key={idx}>
+                  <TableCell className="pl-0">
+                    <Badge
+                      variant={
                         ep.method === "GET"
-                          ? "bg-emerald-500/10 text-emerald-500"
+                          ? "success"
                           : ep.method === "POST"
-                            ? "bg-indigo-500/10 text-indigo-500"
-                            : "bg-amber-500/10 text-amber-500"
-                      }`}
+                            ? "info"
+                            : "warning"
+                      }
                     >
                       {ep.method}
-                    </span>
-                  </td>
-                  <td className="py-4 text-sm font-medium text-foreground font-mono">
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="font-mono text-foreground">
                     {ep.path}
-                  </td>
-                  <td className="py-4 text-sm font-bold text-foreground text-right">
+                  </TableCell>
+                  <TableCell className="pr-0 text-right font-medium tabular-nums">
                     {ep.count?.toLocaleString() ?? 0}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 };

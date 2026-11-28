@@ -1,12 +1,24 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { LucideIcon } from "lucide-react";
+import { cn } from "../../../lib/utils";
+import { Card } from "../../ui/card";
+import { Skeleton } from "../../ui/skeleton";
+
+export type KPITone = "primary" | "success" | "warning" | "info";
+
+const toneClasses: Record<KPITone, string> = {
+  primary: "bg-primary/10 text-primary",
+  success: "bg-success/10 text-success",
+  warning: "bg-warning/10 text-warning",
+  info: "bg-info/10 text-info",
+};
 
 interface KPICardProps {
   title: string;
   value: number | string;
   icon: LucideIcon;
-  colorClass: string;
+  tone?: KPITone;
   loading?: boolean;
 }
 
@@ -14,37 +26,34 @@ const KPICard: React.FC<KPICardProps> = ({
   title,
   value,
   icon: Icon,
-  colorClass,
+  tone = "primary",
   loading,
 }) => {
   if (loading) {
     return (
-      <div className="bg-[var(--sidebar-bg)] border border-[var(--sidebar-border)] p-6 rounded-2xl animate-pulse">
-        <div className="h-4 w-24 bg-gray-700/50 rounded mb-4" />
-        <div className="h-10 w-32 bg-gray-700/50 rounded" />
-      </div>
+      <Card className="gap-3 p-6">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-9 w-32" />
+      </Card>
     );
   }
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
+      initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="bg-[var(--sidebar-bg)] border border-[var(--sidebar-border)] p-6 rounded-2xl flex items-center gap-6 group hover:shadow-lg transition-all"
     >
-      <div
-        className={`p-4 rounded-xl ${colorClass} bg-opacity-10 transition-colors group-hover:bg-opacity-20`}
-      >
-        <Icon className={`w-8 h-8 ${colorClass.replace("bg-", "text-")}`} />
-      </div>
-      <div>
-        <p className="text-xs font-black uppercase tracking-widest text-[var(--text-dim)] mb-1">
-          {title}
-        </p>
-        <p className="text-3xl font-black text-[var(--text-h)] tracking-tight">
-          {typeof value === "number" ? value.toLocaleString() : (value ?? 0)}
-        </p>
-      </div>
+      <Card className="flex-row items-center gap-4 p-6">
+        <div className={cn("rounded-lg p-3", toneClasses[tone])}>
+          <Icon className="size-6" />
+        </div>
+        <div>
+          <p className="text-sm text-muted-foreground">{title}</p>
+          <p className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">
+            {typeof value === "number" ? value.toLocaleString() : (value ?? 0)}
+          </p>
+        </div>
+      </Card>
     </motion.div>
   );
 };

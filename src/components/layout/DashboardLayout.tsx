@@ -2,6 +2,7 @@ import { ReactNode, useState } from "react";
 import Sidebar from "./Sidebar";
 import { UserPublic } from "../../client/types.gen";
 import { Menu } from "lucide-react";
+import { Button } from "../ui/button";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -21,7 +22,7 @@ const DashboardLayout = ({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg)] overflow-hidden">
+    <div className="flex min-h-screen overflow-hidden bg-background">
       <Sidebar
         userRole={currentUser?.role as any}
         userName={currentUser?.full_name || currentUser?.email}
@@ -33,20 +34,21 @@ const DashboardLayout = ({
       />
       <main className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         {/* Mobile Header */}
-        <header className="lg:hidden h-[var(--header-height)] flex items-center px-4 bg-card border-b border-border shrink-0">
-          <button
+        <header className="flex h-[var(--header-height)] shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur lg:hidden">
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setIsSidebarOpen(true)}
-            className="p-2 -ml-2 text-muted-foreground hover:text-primary transition-all"
+            aria-label="Open navigation"
+            className="-ml-2"
           >
-            <Menu className="w-6 h-6" />
-          </button>
-          <div className="ml-4 font-bold text-lg text-foreground">
-            MobiTrendz<span className="text-primary">.</span>
-          </div>
+            <Menu className="size-5" />
+          </Button>
+          <div className="font-semibold text-foreground">MobiTrendz</div>
         </header>
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="p-4 md:p-8 lg:p-12 max-w-7xl mx-auto w-full">
+          <div className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-8">
             {children}
           </div>
         </div>

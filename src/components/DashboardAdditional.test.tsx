@@ -15,9 +15,7 @@ import * as sdk from "../client/sdk.gen";
 import { useAuth, Role } from "../contexts/AuthContext";
 
 vi.mock("../client/sdk.gen", () => ({
-  getCurrentUserApiV1LoginCurrentUserGet: vi.fn(() =>
-    Promise.resolve({ data: {} }),
-  ),
+  readMeApiV1UsersMeGet: vi.fn(() => Promise.resolve({ data: {} })),
   readTodosApiV1TodosGet: vi.fn(() =>
     Promise.resolve({ data: { data: [], count: 0 } }),
   ),
@@ -97,7 +95,7 @@ describe("App routing & auth flow", () => {
     authState.role = Role.USER;
   });
 
-  const mockLogout = vi.fn(() => {
+  const mockLogout = vi.fn(async () => {
     authState.isAuthenticated = false;
     authState.user = null;
     authState.role = null;
@@ -186,7 +184,7 @@ describe("App routing & auth flow", () => {
       setAccessDenied: vi.fn(),
       token: "valid",
     });
-    (sdk.getCurrentUserApiV1LoginCurrentUserGet as any).mockResolvedValue({
+    (sdk.readMeApiV1UsersMeGet as any).mockResolvedValue({
       data: mockUser,
     } as any);
     (sdk.readTodosApiV1TodosGet as any).mockResolvedValue({
@@ -276,11 +274,11 @@ describe("Dashboard edge cases", () => {
     const users = [
       { id: "2", email: "delete@x.com", role: "user", is_active: true },
     ];
-    vi.mocked(sdk.getCurrentUserApiV1LoginCurrentUserGet).mockResolvedValue({
+    vi.mocked(sdk.readMeApiV1UsersMeGet).mockResolvedValue({
       data: adminUser,
     } as any);
     vi.mocked(sdk.readUsersApiV1UsersGet).mockResolvedValue({
-      data: { data: users, count: 1 },
+      data: { items: users, total: 1, page: 1, size: 10, pages: 1 },
     } as any);
     vi.mocked(sdk.deleteUserApiV1UsersIdDelete).mockResolvedValue({
       data: {},
@@ -332,7 +330,7 @@ describe("Dashboard edge cases", () => {
         priority: "medium",
       },
     ];
-    (sdk.getCurrentUserApiV1LoginCurrentUserGet as any).mockResolvedValue({
+    (sdk.readMeApiV1UsersMeGet as any).mockResolvedValue({
       data: mockUser,
     } as any);
     (sdk.readTodosApiV1TodosGet as any).mockResolvedValue({
@@ -361,7 +359,7 @@ describe("Dashboard edge cases", () => {
       status: "pending",
       priority: "medium",
     };
-    (sdk.getCurrentUserApiV1LoginCurrentUserGet as any).mockResolvedValue({
+    (sdk.readMeApiV1UsersMeGet as any).mockResolvedValue({
       data: mockUser,
     } as any);
     (sdk.readTodosApiV1TodosGet as any).mockResolvedValue({
@@ -410,11 +408,11 @@ describe("Dashboard edge cases", () => {
       setAccessDenied: vi.fn(),
       token: "valid",
     });
-    vi.mocked(sdk.getCurrentUserApiV1LoginCurrentUserGet).mockResolvedValue({
+    vi.mocked(sdk.readMeApiV1UsersMeGet).mockResolvedValue({
       data: adminUser,
     } as any);
     vi.mocked(sdk.readUsersApiV1UsersGet).mockResolvedValue({
-      data: { data: [], count: 0 },
+      data: { items: [], total: 0, page: 1, size: 10, pages: 0 },
     } as any);
     (sdk.createUserApiV1UsersPost as any).mockResolvedValue({
       data: {},
@@ -469,11 +467,11 @@ describe("Dashboard edge cases", () => {
       role: "user",
       is_active: true,
     };
-    vi.mocked(sdk.getCurrentUserApiV1LoginCurrentUserGet).mockResolvedValue({
+    vi.mocked(sdk.readMeApiV1UsersMeGet).mockResolvedValue({
       data: adminUser,
     } as any);
     vi.mocked(sdk.readUsersApiV1UsersGet).mockResolvedValue({
-      data: { data: [otherUser], count: 1 },
+      data: { items: [otherUser], total: 1, page: 1, size: 10, pages: 1 },
     } as any);
     (sdk.updateUserApiV1UsersIdPatch as any).mockResolvedValue({
       data: { ...otherUser, is_active: false },

@@ -72,9 +72,7 @@ describe("TaskCard", () => {
     );
 
     // The button wraps the lucide icon. Let's find it by role or inside structure.
-    const toggleButtons = screen.getAllByRole("button");
-    // Usually the first button is toggle, second is edit, third is delete.
-    fireEvent.click(toggleButtons[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Mark as completed" }));
     expect(mockOnToggle).toHaveBeenCalledWith(mockTodo);
     expect(mockOnToggle).toHaveBeenCalledTimes(1);
   });

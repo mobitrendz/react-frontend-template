@@ -6,6 +6,15 @@ import { useAuth, Role } from "../../../contexts/AuthContext";
 import { readAdminDashboardStatsApiV1AdminDashboardStatsGet } from "../../../client/sdk.gen";
 import { extractApiError } from "../../../lib/error-handler";
 import KPICard from "./KPICard";
+import { Alert, AlertDescription } from "../../ui/alert";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../../ui/empty";
+import { PageHeader } from "../../ui/page-header";
 import EngagementChart from "./EngagementChart";
 import UserLeaderboard from "./UserLeaderboard";
 
@@ -30,67 +39,64 @@ const AdminActivityDashboard: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <div className="flex flex-col items-center justify-center h-[60vh] text-center p-12 bg-rose-500/5 border border-rose-500/10 rounded-[32px] animate-in fade-in zoom-in duration-500">
-        <div className="w-20 h-20 bg-rose-500/10 rounded-full flex items-center justify-center mb-6">
-          <ShieldAlert className="w-10 h-10 text-rose-500" />
-        </div>
-        <h1 className="text-3xl font-black text-rose-500 tracking-tight">
-          Access Restricted
-        </h1>
-        <p className="text-muted-foreground mt-4 max-w-sm text-lg font-medium">
-          The User Engagement Console is restricted to administrative personnel
-          only.
-        </p>
-      </div>
+      <Empty className="h-[60vh] border">
+        <EmptyHeader>
+          <EmptyMedia variant="destructive">
+            <ShieldAlert />
+          </EmptyMedia>
+          <EmptyTitle>Access Restricted</EmptyTitle>
+          <EmptyDescription>
+            The User Engagement Console is restricted to administrative
+            personnel only.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-black text-foreground tracking-tight">
-            Platform Pulse
-          </h1>
-          <p className="text-lg text-muted-foreground font-medium mt-1">
-            Growth & engagement analytics across the user base
-          </p>
-        </div>
-        {isLoading && (
-          <div className="flex items-center gap-2 text-primary font-bold text-sm">
-            <Loader2 className="w-4 h-4 animate-spin" />
-            Live Syncing...
-          </div>
-        )}
-      </div>
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <PageHeader
+        as="h2"
+        title="Platform Pulse"
+        description="Growth & engagement analytics across the user base"
+        actions={
+          isLoading && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin text-primary" />
+              Live Syncing...
+            </div>
+          )
+        }
+      />
 
       {error && (
-        <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-2xl flex items-center gap-3 text-rose-500 text-sm font-bold">
-          <AlertCircle className="w-5 h-5 shrink-0" />
-          {extractApiError(error)}
-        </div>
+        <Alert variant="destructive">
+          <AlertCircle />
+          <AlertDescription>{extractApiError(error)}</AlertDescription>
+        </Alert>
       )}
 
       {/* KPI Section */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <KPICard
           title="User Base"
           value={stats?.total_regular_users || 0}
           icon={Users}
-          colorClass="bg-indigo-600"
+          tone="primary"
           loading={isLoading && !stats}
         />
         <KPICard
           title="Daily Velocity"
           value={stats?.total_activities_24h || 0}
           icon={Zap}
-          colorClass="bg-emerald-600"
+          tone="success"
           loading={isLoading && !stats}
         />
       </div>
 
       {/* Main Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <EngagementChart
           data={stats?.daily_trends || []}
           loading={isLoading && !stats}

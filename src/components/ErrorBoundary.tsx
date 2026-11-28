@@ -1,4 +1,14 @@
-import React, { Component, ErrorInfo, ReactNode } from "react";
+import { Component, ErrorInfo, ReactNode } from "react";
+import { TriangleAlert } from "lucide-react";
+import { Button } from "./ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "./ui/empty";
 
 interface Props {
   children: ReactNode;
@@ -26,42 +36,27 @@ class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-background p-6">
-          <div className="max-w-xl w-full bg-card border border-red-500/20 rounded-[32px] p-12 text-center shadow-2xl">
-            <div className="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-8">
-              <svg
-                className="w-10 h-10 text-red-500"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                />
-              </svg>
-            </div>
-            <h1 className="text-3xl font-black text-foreground tracking-tight mb-4">
-              Application Crash
-            </h1>
-            <p className="text-muted-foreground text-lg mb-8 font-medium">
-              Something went wrong in the dashboard. Please try refreshing or
-              contact support.
-            </p>
-            <div className="bg-muted/50 rounded-2xl p-6 text-left mb-8 overflow-auto max-h-48 border border-border">
-              <code className="text-red-500 text-sm font-mono break-all font-bold">
+        <div className="flex min-h-screen items-center justify-center bg-background p-6">
+          <Empty className="max-w-xl border bg-card shadow-sm">
+            <EmptyHeader>
+              <EmptyMedia variant="destructive">
+                <TriangleAlert />
+              </EmptyMedia>
+              <EmptyTitle>Application Crash</EmptyTitle>
+              <EmptyDescription>
+                Something went wrong in the dashboard. Please try refreshing or
+                contact support.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent className="max-w-full">
+              <pre className="max-h-48 w-full overflow-auto rounded-md border bg-muted p-4 text-left font-mono text-xs break-all whitespace-pre-wrap text-destructive">
                 {this.state.error?.toString()}
-              </code>
-            </div>
-            <button
-              onClick={() => window.location.reload()}
-              className="w-full py-4 bg-primary text-primary-foreground font-bold rounded-2xl hover:opacity-90 transition-all shadow-lg shadow-primary/25 active:scale-[0.98]"
-            >
-              Refresh Application
-            </button>
-          </div>
+              </pre>
+              <Button onClick={() => window.location.reload()}>
+                Refresh Application
+              </Button>
+            </EmptyContent>
+          </Empty>
         </div>
       );
     }
