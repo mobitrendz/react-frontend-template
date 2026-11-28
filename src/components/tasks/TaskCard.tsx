@@ -1,17 +1,9 @@
-import {
-  Clock,
-  AlertCircle,
-  Trash2,
-  Edit3,
-  CheckCircle2,
-  Circle,
-  MoreVertical,
-} from "lucide-react";
-import {
-  ToDoListPublic,
-  ToDoPriority,
-  ToDoStatus,
-} from "../../client/types.gen";
+import { Clock, Trash2, Pencil, CheckCircle2, Circle } from "lucide-react";
+import { ToDoListPublic } from "../../client/types.gen";
+import { cn } from "../../lib/utils";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import { Card } from "../ui/card";
 
 interface TaskCardProps {
   todo: ToDoListPublic;
@@ -20,95 +12,112 @@ interface TaskCardProps {
   onDelete: (id: string) => void;
 }
 
-const TaskCard = ({ todo, onToggle, onEdit, onDelete }: TaskCardProps) => {
-  const priorityColors = {
-    high: "bg-red-500/10 text-red-500 border-red-500/20",
-    medium: "bg-amber-500/10 text-amber-500 border-amber-500/20",
-    low: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
-  };
+const priorityVariant = {
+  high: "danger",
+  medium: "warning",
+  low: "success",
+} as const;
 
+const TaskCard = ({ todo, onToggle, onEdit, onDelete }: TaskCardProps) => {
   const isCompleted = todo.status === "completed";
 
   return (
-    <div
-      className={`group bg-card border border-border rounded-2xl p-5 transition-all hover:shadow-lg hover:border-primary/30 ${isCompleted ? "opacity-60" : ""}`}
+    <Card
+      className={cn(
+        "gap-0 p-5 transition-shadow hover:shadow-md",
+        isCompleted && "opacity-70",
+      )}
     >
-      <div className="flex items-start gap-4">
-        {/* Toggle Button */}
-        <button
+      <div className="flex items-start gap-3">
+        <Button
+          variant="ghost"
+          size="icon-sm"
           onClick={() => onToggle(todo)}
-          className={`mt-1 flex-shrink-0 transition-all ${isCompleted ? "text-primary" : "text-muted-foreground hover:text-primary"}`}
+          aria-label={
+            isCompleted ? "Mark as not completed" : "Mark as completed"
+          }
+          aria-pressed={isCompleted}
+          className={cn(
+            "-ml-1 shrink-0 rounded-full",
+            isCompleted
+              ? "text-primary"
+              : "text-muted-foreground hover:text-primary",
+          )}
         >
           {isCompleted ? (
-            <CheckCircle2 className="w-6 h-6" />
+            <CheckCircle2 className="size-5" />
           ) : (
-            <Circle className="w-6 h-6" />
+            <Circle className="size-5" />
           )}
-        </button>
+        </Button>
 
-        {/* Content */}
-        <div className="flex-1 min-w-0">
-          <div className="flex justify-between items-start">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
             <h3
-              className={`font-bold text-lg transition-all truncate ${isCompleted ? "line-through text-muted-foreground" : "text-foreground"}`}
+              className={cn(
+                "truncate pt-1 font-semibold",
+                isCompleted
+                  ? "text-muted-foreground line-through"
+                  : "text-foreground",
+              )}
             >
               {todo.title}
             </h3>
-            <div className="flex gap-1 transition-all">
-              <button
+            <div className="-mr-2 flex shrink-0">
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 onClick={() => onEdit(todo)}
-                className="p-1.5 text-muted-foreground hover:text-primary hover:bg-muted rounded-lg transition-all"
+                className="text-muted-foreground"
                 title="Edit Task"
                 aria-label="Edit Task"
               >
-                <Edit3 className="w-4 h-4" />
-              </button>
-              <button
+                <Pencil />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 onClick={() => onDelete(todo.id)}
-                className="p-1.5 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-all"
+                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 title="Delete Task"
                 aria-label="Delete Task"
               >
-                <Trash2 className="w-4 h-4" />
-              </button>
+                <Trash2 />
+              </Button>
             </div>
           </div>
 
-          <p
-            className={`text-sm mt-1 line-clamp-2 ${isCompleted ? "text-muted-foreground/50" : "text-foreground"}`}
-          >
+          <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
             {todo.description || "No description provided."}
           </p>
 
-          <div className="flex flex-wrap gap-3 mt-4">
-            <span
-              className={`text-[10px] px-2 py-0.5 rounded-md uppercase font-black tracking-widest border ${priorityColors[todo.priority || "medium"]}`}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Badge
+              variant={priorityVariant[todo.priority || "medium"]}
+              className="capitalize"
             >
               {todo.priority}
-            </span>
-
+            </Badge>
+            <Badge
+              variant={isCompleted ? "success" : "info"}
+              className="capitalize"
+            >
+              <span className="size-1.5 rounded-full bg-current" />
+              {todo.status}
+            </Badge>
             {todo.due_date_time && (
-              <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                <Clock className="w-3 h-3" />
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Clock className="size-3.5" />
                 {new Date(todo.due_date_time).toLocaleDateString(undefined, {
                   month: "short",
                   day: "numeric",
                 })}
-              </div>
+              </span>
             )}
-
-            <div
-              className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${isCompleted ? "text-green-500" : "text-blue-500"}`}
-            >
-              <div
-                className={`w-1.5 h-1.5 rounded-full ${isCompleted ? "bg-green-500" : "bg-blue-500"}`}
-              />
-              {todo.status}
-            </div>
           </div>
         </div>
       </div>
-    </div>
+    </Card>
   );
 };
 

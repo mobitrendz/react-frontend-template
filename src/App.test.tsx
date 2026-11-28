@@ -52,7 +52,7 @@ vi.mock("./components/Dashboard", () => ({
     return (
       <div>
         Dashboard Page
-        <button onClick={logout}>Mock Logout</button>
+        <button onClick={() => logout()}>Mock Logout</button>
       </div>
     );
   },
@@ -80,7 +80,7 @@ describe("App Component", () => {
     authState.role = Role.USER;
   });
 
-  const mockLogout = vi.fn(() => {
+  const mockLogout = vi.fn(async () => {
     authState.isAuthenticated = false;
     authState.user = null;
     authState.role = null;

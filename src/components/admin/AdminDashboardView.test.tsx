@@ -5,6 +5,9 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AdminDashboardView from "./AdminDashboardView";
 import * as sdk from "../../client/sdk.gen";
+import { toast } from "sonner";
+
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 import { useAuth, Role } from "../../contexts/AuthContext";
 
 vi.mock("../../client/sdk.gen", () => ({
@@ -34,8 +37,9 @@ vi.mock("./AdminUserTable", () => ({
   ),
 }));
 vi.mock("./CreateAdminForm", () => ({
-  default: ({ onSubmit, onClose }: any) => (
+  default: ({ onSubmit, onClose, error }: any) => (
     <div data-testid="create-admin-form">
+      {error && <p data-testid="create-error">{error}</p>}
       <form onSubmit={onSubmit} aria-label="create-form">
         <button type="submit">Submit Form</button>
       </form>
@@ -186,6 +190,67 @@ describe("AdminDashboardView", () => {
     });
   });
 
+  describe("refreshing the users list", () => {
+    // Queries stay fresh for 5 minutes, so every change must invalidate the
+    // cached users pages or the table keeps showing the old list.
+    it.each([
+      [
+        "creating a user",
+        () => {
+          (sdk.createUserApiV1UsersPost as any).mockResolvedValue({ data: {} });
+          fireEvent.click(screen.getByText("Provision Admin"));
+          fireEvent.submit(screen.getByRole("form", { name: "create-form" }));
+        },
+      ],
+      [
+        "deleting a user",
+        () => {
+          (sdk.deleteUserApiV1UsersIdDelete as any).mockResolvedValue({
+            data: {},
+          });
+          fireEvent.click(screen.getByText("Delete User"));
+          fireEvent.click(screen.getByText("Confirm Delete"));
+        },
+      ],
+      [
+        "toggling a user's status",
+        () => {
+          (sdk.updateUserApiV1UsersIdPatch as any).mockResolvedValue({
+            data: {},
+          });
+          fireEvent.click(screen.getByText("Toggle User"));
+        },
+      ],
+    ])("invalidates the cached users after %s", async (_name, act) => {
+      const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+      renderView({ initialTab: "users" });
+
+      act();
+
+      await waitFor(() => {
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: ["users"] });
+      });
+    });
+
+    it("does not invalidate when the change fails", async () => {
+      (sdk.deleteUserApiV1UsersIdDelete as any).mockResolvedValue({
+        error: { status: 403, detail: "Admins can only delete regular users." },
+      });
+      const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+      renderView({ initialTab: "users" });
+
+      fireEvent.click(screen.getByText("Delete User"));
+      fireEvent.click(screen.getByText("Confirm Delete"));
+
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith(
+          "Admins can only delete regular users.",
+        );
+      });
+      expect(invalidate).not.toHaveBeenCalled();
+    });
+  });
+
   it("closes delete confirm modal without deleting", () => {
     renderView({ initialTab: "users" });
 
@@ -241,6 +306,48 @@ describe("AdminDashboardView", () => {
         );
       });
       consoleSpy.mockRestore();
+    });
+
+    it("shows the API error and keeps the form open on 409", async () => {
+      (sdk.createUserApiV1UsersPost as any).mockResolvedValueOnce({
+        error: { status: 409, detail: "User with this email already exists" },
+      });
+
+      renderView({ initialTab: "users" });
+      fireEvent.click(screen.getByText("Provision Admin"));
+      fireEvent.submit(screen.getByRole("form", { name: "create-form" }));
+
+      expect(await screen.findByTestId("create-error")).toHaveTextContent(
+        "User with this email already exists",
+      );
+      expect(screen.getByTestId("create-admin-form")).toBeInTheDocument();
+    });
+
+    it("creates admins as SUPER and regular users as ADMIN", async () => {
+      (sdk.createUserApiV1UsersPost as any).mockResolvedValue({ data: {} });
+
+      const { unmount } = renderView({ initialTab: "users" });
+      fireEvent.click(screen.getByText("Provision Admin"));
+      fireEvent.submit(screen.getByRole("form", { name: "create-form" }));
+      await waitFor(() => {
+        expect(sdk.createUserApiV1UsersPost).toHaveBeenLastCalledWith({
+          body: expect.objectContaining({ role: "admin" }),
+        });
+      });
+      unmount();
+
+      (useAuth as any).mockReturnValue({
+        role: Role.ADMIN,
+        user: mockCurrentUser,
+      });
+      renderView({ initialTab: "users" });
+      fireEvent.click(screen.getByText("Provision User"));
+      fireEvent.submit(screen.getByRole("form", { name: "create-form" }));
+      await waitFor(() => {
+        expect(sdk.createUserApiV1UsersPost).toHaveBeenLastCalledWith({
+          body: expect.objectContaining({ role: "user" }),
+        });
+      });
     });
 
     it("handles admin creation error", async () => {

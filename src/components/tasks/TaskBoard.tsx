@@ -1,4 +1,22 @@
-import { Plus, Search, Filter } from "lucide-react";
+import {
+  AlertCircle,
+  ClipboardCheck,
+  Loader2,
+  Plus,
+  Search,
+} from "lucide-react";
+import { Alert, AlertDescription } from "../ui/alert";
+import { Button } from "../ui/button";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "../ui/empty";
+import { Input } from "../ui/input";
+import { PageHeader } from "../ui/page-header";
+import { Skeleton } from "../ui/skeleton";
 import TaskCard from "./TaskCard";
 import { ToDoListPublic } from "../../client/types.gen";
 
@@ -12,6 +30,10 @@ interface TaskBoardProps {
   onDeleteTask: (id: string) => void;
   isLoading?: boolean;
   error?: string | null;
+  /** Total number of tasks on the server; more than `todos.length` means more pages. */
+  total?: number;
+  onLoadMore?: () => void;
+  isLoadingMore?: boolean;
 }
 
 const TaskBoard = ({
@@ -24,7 +46,11 @@ const TaskBoard = ({
   onDeleteTask,
   isLoading,
   error,
+  total = todos.length,
+  onLoadMore,
+  isLoadingMore,
 }: TaskBoardProps) => {
+  const hasMore = todos.length < total;
   const filteredTodos = todos.filter(
     (todo) =>
       todo.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -33,72 +59,61 @@ const TaskBoard = ({
 
   return (
     <div className="space-y-6">
-      {/* Header & Search */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-foreground">My Tasks</h2>
-          <p className="text-sm text-muted-foreground">
-            Manage and track your productivity
-          </p>
-        </div>
-        <button
-          onClick={onAddClick}
-          className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-xl font-bold shadow-sm shadow-primary/20 hover:shadow-lg transition-all active:scale-95"
-        >
-          <Plus className="w-5 h-5" />
-          Create Task
-        </button>
+      <PageHeader
+        as="h2"
+        title="My Tasks"
+        description="Manage and track your productivity"
+        actions={
+          <Button onClick={onAddClick}>
+            <Plus />
+            Create Task
+          </Button>
+        }
+      />
+
+      <div className="relative">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          type="search"
+          placeholder="Search tasks..."
+          aria-label="Search tasks"
+          className="pl-9"
+          value={searchTerm}
+          onChange={(e) => onSearchChange(e.target.value)}
+        />
       </div>
 
-      <div className="flex gap-4">
-        <div className="flex-1 relative">
-          <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search tasks..."
-            className="w-full bg-card border border-border text-foreground rounded-2xl pl-12 pr-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all shadow-sm"
-            value={searchTerm}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
-        </div>
-        <button className="p-3.5 bg-card border border-border rounded-2xl text-muted-foreground hover:text-primary transition-all shadow-sm">
-          <Filter className="w-5 h-5" />
-        </button>
-      </div>
-
-      {/* Error State */}
       {error && (
-        <div className="bg-destructive/10 border border-destructive/20 text-destructive px-6 py-4 rounded-2xl text-sm font-medium animate-in fade-in zoom-in duration-300">
-          {error}
-        </div>
+        <Alert variant="destructive">
+          <AlertCircle />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
 
-      {/* Grid / States */}
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {[1, 2, 3, 4].map((n) => (
-            <div
-              key={n}
-              className="h-40 bg-card border border-border rounded-3xl animate-pulse"
-            />
+            <Skeleton key={n} className="h-40 rounded-xl" />
           ))}
         </div>
       ) : filteredTodos.length === 0 ? (
-        <div className="bg-card rounded-3xl border-2 border-dashed border-border p-16 text-center shadow-inner">
-          <div className="bg-muted w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
-            <CheckSquare className="w-10 h-10 text-primary" />
-          </div>
-          <h3 className="text-xl font-bold text-foreground mb-2">
-            {searchTerm ? "No tasks found" : "You have no tasks yet"}
-          </h3>
-          <p className="text-muted-foreground max-w-sm mx-auto">
-            {searchTerm
-              ? "Try a different search term or clear the filter."
-              : "Create your first task to get started."}
-          </p>
-        </div>
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia>
+              <ClipboardCheck />
+            </EmptyMedia>
+            <EmptyTitle>
+              {searchTerm ? "No tasks found" : "You have no tasks yet"}
+            </EmptyTitle>
+            <EmptyDescription>
+              {searchTerm
+                ? "Try a different search term or clear the filter."
+                : "Create your first task to get started."}
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {filteredTodos.map((todo) => (
             <TaskCard
               key={todo.id}
@@ -110,25 +125,27 @@ const TaskBoard = ({
           ))}
         </div>
       )}
+
+      {!isLoading && hasMore && (
+        <div className="flex flex-col items-center gap-3 pt-2">
+          <p className="text-sm text-muted-foreground">
+            Showing {todos.length} of {total} tasks
+            {searchTerm && " (search covers the loaded tasks only)"}
+          </p>
+          {onLoadMore && (
+            <Button
+              variant="outline"
+              onClick={onLoadMore}
+              disabled={isLoadingMore}
+            >
+              {isLoadingMore && <Loader2 className="animate-spin" />}
+              {isLoadingMore ? "Loading..." : "Load more"}
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 };
-
-// Internal helper component
-const CheckSquare = ({ className }: { className?: string }) => (
-  <svg
-    className={className}
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={1.5}
-      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
-    />
-  </svg>
-);
 
 export default TaskBoard;

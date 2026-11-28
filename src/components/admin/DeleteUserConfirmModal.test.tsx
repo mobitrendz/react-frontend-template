@@ -39,7 +39,7 @@ describe("DeleteUserConfirmModal", () => {
     fireEvent.click(screen.getByText("Cancel"));
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
 
-    const xButton = screen.getAllByRole("button")[0];
+    const xButton = screen.getByRole("button", { name: "Close" });
     fireEvent.click(xButton);
     expect(defaultProps.onClose).toHaveBeenCalledTimes(2);
   });

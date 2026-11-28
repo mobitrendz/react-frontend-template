@@ -1,4 +1,10 @@
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import {
+  render,
+  screen,
+  waitFor,
+  fireEvent,
+  within,
+} from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -8,9 +14,7 @@ import { useAuth, Role } from "../contexts/AuthContext";
 
 // Mock the entire SDK
 vi.mock("../client/sdk.gen", () => ({
-  getCurrentUserApiV1LoginCurrentUserGet: vi.fn(() =>
-    Promise.resolve({ data: {} }),
-  ),
+  readMeApiV1UsersMeGet: vi.fn(() => Promise.resolve({ data: {} })),
   readTodosApiV1TodosGet: vi.fn(() =>
     Promise.resolve({ data: { data: [], count: 0 } }),
   ),
@@ -108,7 +112,7 @@ describe("Dashboard Component", () => {
   };
 
   it("renders empty states and covers task creation", async () => {
-    vi.mocked(sdk.getCurrentUserApiV1LoginCurrentUserGet).mockResolvedValue({
+    vi.mocked(sdk.readMeApiV1UsersMeGet).mockResolvedValue({
       data: mockUser,
     } as any);
     vi.mocked(sdk.readTodosApiV1TodosGet).mockResolvedValue({
@@ -131,8 +135,12 @@ describe("Dashboard Component", () => {
 
     const titleInput = await screen.findByLabelText(/Title/i);
     fireEvent.change(titleInput, { target: { value: "New Task" } });
-    // Click the submit button inside the form (should be the second one)
-    fireEvent.click(screen.getAllByRole("button", { name: /Create Task/i })[1]);
+    // Submit from inside the dialog (the page behind it is hidden while open)
+    fireEvent.click(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: /Create Task/i,
+      }),
+    );
     await waitFor(() =>
       expect(sdk.createTodoApiV1TodosPost).toHaveBeenCalled(),
     );
@@ -155,7 +163,7 @@ describe("Dashboard Component", () => {
     const users = [
       { id: "1", email: "a@test.com", role: "user", is_active: true },
     ];
-    vi.mocked(sdk.getCurrentUserApiV1LoginCurrentUserGet).mockResolvedValue({
+    vi.mocked(sdk.readMeApiV1UsersMeGet).mockResolvedValue({
       data: mockAdmin,
     } as any);
     vi.mocked(sdk.readUsersApiV1UsersGet).mockResolvedValue({
@@ -199,7 +207,7 @@ describe("Dashboard Component", () => {
       status: "pending",
       priority: "medium",
     };
-    vi.mocked(sdk.getCurrentUserApiV1LoginCurrentUserGet).mockResolvedValue({
+    vi.mocked(sdk.readMeApiV1UsersMeGet).mockResolvedValue({
       data: mockUser,
     } as any);
     vi.mocked(sdk.readTodosApiV1TodosGet).mockResolvedValue({

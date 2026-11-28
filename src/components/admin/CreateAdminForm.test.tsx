@@ -67,8 +67,7 @@ describe("CreateAdminForm", () => {
     fireEvent.click(screen.getByText("Cancel"));
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
 
-    // The X button is the first button without text content or we can find it by looking for the button before form
-    const xButton = screen.getAllByRole("button")[0];
+    const xButton = screen.getByRole("button", { name: "Close" });
     fireEvent.click(xButton);
     expect(defaultProps.onClose).toHaveBeenCalledTimes(2);
   });

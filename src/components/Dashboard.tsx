@@ -31,7 +31,7 @@ const Dashboard = ({ defaultView, initialTab, onLogout }: DashboardProps) => {
     if (onLogout) {
       onLogout();
     } else {
-      logout();
+      logout("signed_out");
     }
   };
 

@@ -12,12 +12,14 @@ vi.mock("../lib/auth", () => ({
     initialize: vi.fn(),
     getToken: vi.fn(),
     setToken: vi.fn(),
+    setRefreshToken: vi.fn(),
     clearToken: vi.fn(),
   },
 }));
 
 vi.mock("../client/sdk.gen", () => ({
-  getCurrentUserApiV1LoginCurrentUserGet: vi.fn(),
+  readMeApiV1UsersMeGet: vi.fn(),
+  logoutApiV1LoginLogoutPost: vi.fn(),
 }));
 
 vi.mock("jwt-decode", () => ({
@@ -85,7 +87,14 @@ const TestComponent = () => {
         {hasPermission(Role.USER) ? "Yes" : "No"}
       </div>
       <button onClick={() => login("fake-token")}>Login</button>
-      <button onClick={logout}>Logout</button>
+      <button onClick={() => logout()}>Logout</button>
+      <button onClick={() => logout("password_changed")}>
+        Logout Password Changed
+      </button>
+      <button onClick={() => logout("signed_out")}>Sign Out</button>
+      <button onClick={() => login("fake-token", "fake-refresh")}>
+        Login With Refresh
+      </button>
     </div>
   );
 };
@@ -114,7 +123,7 @@ describe("AuthContext", () => {
   });
 
   it("logs in user and fetches profile via API", async () => {
-    (sdk.getCurrentUserApiV1LoginCurrentUserGet as any).mockResolvedValue({
+    (sdk.readMeApiV1UsersMeGet as any).mockResolvedValue({
       data: {
         id: "123",
         email: "test@example.com",
@@ -150,7 +159,7 @@ describe("AuthContext", () => {
   });
 
   it("logs in user and falls back to JWT if API fails", async () => {
-    (sdk.getCurrentUserApiV1LoginCurrentUserGet as any).mockRejectedValue(
+    (sdk.readMeApiV1UsersMeGet as any).mockRejectedValue(
       new Error("API Error"),
     );
 
@@ -176,9 +185,117 @@ describe("AuthContext", () => {
     });
   });
 
+  it("redirects to login with the logout reason", async () => {
+    const originalLocation = window.location;
+    const replace = vi.fn();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...originalLocation, pathname: "/profile", replace },
+    });
+    (auth.getToken as any).mockReturnValue("existing-token");
+    (sdk.readMeApiV1UsersMeGet as any).mockResolvedValue({
+      data: { role: "USER" },
+    });
+
+    try {
+      render(
+        <AuthProvider>
+          <TestComponent />
+        </AuthProvider>,
+      );
+      await waitFor(() => {
+        expect(screen.getByTestId("auth-status")).toHaveTextContent(
+          "Authenticated",
+        );
+      });
+
+      act(() => {
+        screen.getByText("Logout Password Changed").click();
+      });
+      expect(replace).toHaveBeenLastCalledWith("/login?password_changed=true");
+
+      act(() => {
+        screen.getByText("Logout").click();
+      });
+      expect(replace).toHaveBeenLastCalledWith("/login?expired=true");
+      expect(sdk.logoutApiV1LoginLogoutPost).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window, "location", {
+        configurable: true,
+        value: originalLocation,
+      });
+    }
+  });
+
+  it("revokes the session on the backend when the user signs out", async () => {
+    const originalLocation = window.location;
+    const replace = vi.fn();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...originalLocation, pathname: "/", replace },
+    });
+    (auth.getToken as any).mockReturnValue("existing-token");
+    (sdk.readMeApiV1UsersMeGet as any).mockResolvedValue({
+      data: { role: "USER" },
+    });
+    // Even a failing logout request must still sign the user out locally
+    (sdk.logoutApiV1LoginLogoutPost as any).mockRejectedValue(
+      new Error("network down"),
+    );
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    try {
+      render(
+        <AuthProvider>
+          <TestComponent />
+        </AuthProvider>,
+      );
+      await waitFor(() => {
+        expect(screen.getByTestId("auth-status")).toHaveTextContent(
+          "Authenticated",
+        );
+      });
+
+      await act(async () => {
+        screen.getByText("Sign Out").click();
+      });
+
+      expect(sdk.logoutApiV1LoginLogoutPost).toHaveBeenCalledTimes(1);
+      expect(auth.clearToken).toHaveBeenCalled();
+      expect(replace).toHaveBeenLastCalledWith("/login");
+      expect(screen.getByTestId("auth-status")).toHaveTextContent(
+        "Not Authenticated",
+      );
+    } finally {
+      consoleSpy.mockRestore();
+      Object.defineProperty(window, "location", {
+        configurable: true,
+        value: originalLocation,
+      });
+    }
+  });
+
+  it("stores the refresh token on login", async () => {
+    (auth.getToken as any).mockReturnValue(null);
+    (sdk.readMeApiV1UsersMeGet as any).mockResolvedValue({
+      data: { role: "USER" },
+    });
+    render(
+      <AuthProvider>
+        <TestComponent />
+      </AuthProvider>,
+    );
+
+    await act(async () => {
+      screen.getByText("Login With Refresh").click();
+    });
+
+    expect(auth.setRefreshToken).toHaveBeenCalledWith("fake-refresh");
+  });
+
   it("logs out user", async () => {
     (auth.getToken as any).mockReturnValue("existing-token");
-    (sdk.getCurrentUserApiV1LoginCurrentUserGet as any).mockResolvedValue({
+    (sdk.readMeApiV1UsersMeGet as any).mockResolvedValue({
       data: { role: "USER" },
     });
 
@@ -232,7 +349,7 @@ describe("AuthContext", () => {
       } as any);
 
       auth.getToken = vi.fn().mockReturnValue("valid-token");
-      (sdk.getCurrentUserApiV1LoginCurrentUserGet as any).mockResolvedValue({
+      (sdk.readMeApiV1UsersMeGet as any).mockResolvedValue({
         data: {
           id: "user-1",
           email: "admin@test.com",
@@ -291,7 +408,7 @@ describe("AuthContext", () => {
 
     it("logs out user on 401 status", async () => {
       (auth.getToken as any).mockReturnValue("valid-token");
-      (sdk.getCurrentUserApiV1LoginCurrentUserGet as any).mockResolvedValue({
+      (sdk.readMeApiV1UsersMeGet as any).mockResolvedValue({
         data: { role: "USER" },
       });
 
@@ -326,7 +443,7 @@ describe("AuthContext", () => {
       vi.mocked(jwtDecode).mockImplementationOnce(() => {
         throw new Error("Decode Error");
       });
-      (sdk.getCurrentUserApiV1LoginCurrentUserGet as any).mockRejectedValueOnce(
+      (sdk.readMeApiV1UsersMeGet as any).mockRejectedValueOnce(
         new Error("Fetch Error"),
       );
       auth.getToken = vi.fn().mockReturnValue("bad-token");
@@ -344,11 +461,9 @@ describe("AuthContext", () => {
     });
 
     it("returns false in fetchProfile when data is missing", async () => {
-      (sdk.getCurrentUserApiV1LoginCurrentUserGet as any).mockResolvedValueOnce(
-        {
-          data: null,
-        },
-      );
+      (sdk.readMeApiV1UsersMeGet as any).mockResolvedValueOnce({
+        data: null,
+      });
 
       render(
         <AuthProvider>
@@ -368,11 +483,9 @@ describe("AuthContext", () => {
     });
 
     it("handles missing role in profile (defaults to USER)", async () => {
-      (sdk.getCurrentUserApiV1LoginCurrentUserGet as any).mockResolvedValueOnce(
-        {
-          data: { id: "123", email: "test@test.com" }, // No role
-        },
-      );
+      (sdk.readMeApiV1UsersMeGet as any).mockResolvedValueOnce({
+        data: { id: "123", email: "test@test.com" }, // No role
+      });
 
       render(
         <AuthProvider>
@@ -390,7 +503,7 @@ describe("AuthContext", () => {
     });
 
     it("handles alternate role key in JWT (user_role)", async () => {
-      (sdk.getCurrentUserApiV1LoginCurrentUserGet as any).mockRejectedValueOnce(
+      (sdk.readMeApiV1UsersMeGet as any).mockRejectedValueOnce(
         new Error("API Down"),
       );
       vi.mocked(jwtDecode).mockReturnValueOnce({

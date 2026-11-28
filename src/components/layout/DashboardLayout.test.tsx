@@ -63,15 +63,7 @@ describe("DashboardLayout", () => {
     // Initial state: closed
     expect(screen.getByText("Sidebar Closed")).toBeInTheDocument();
 
-    // Find and click the menu button (which has the lucide Menu icon)
-    const menuButtons = screen.getAllByRole("button");
-    const mobileMenuButton = menuButtons.find((b) =>
-      b.className.includes("-ml-2"),
-    ); // based on className in component
-
-    if (mobileMenuButton) {
-      fireEvent.click(mobileMenuButton);
-    }
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
 
     // Now it should be open
     expect(screen.getByText("Sidebar Open")).toBeInTheDocument();

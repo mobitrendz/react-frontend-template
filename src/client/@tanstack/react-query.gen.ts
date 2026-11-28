@@ -9,43 +9,40 @@ import {
 
 import { client } from "../client.gen";
 import {
-  checkDatabaseConnectionApiV1CheckDbConnectionGet,
   createTodoApiV1TodosPost,
   createUserApiV1UsersPost,
   deleteTodoApiV1TodosIdDelete,
   deleteUserApiV1UsersIdDelete,
   getCurrentUserApiV1LoginCurrentUserGet,
-  getCustomWelcomeMessageApiV1UserNameGet,
-  getEnvSettingsApiV1GetEnvironmentGet,
-  getWelcomeMessageApiV1Get,
-  healthHealthGet,
+  livenessHealthGet,
+  livenessHealthLiveGet,
   loginAccessTokenApiV1LoginAccessTokenPost,
-  metricsMetricsGet,
+  logoutApiV1LoginLogoutPost,
   type Options,
   readAdminDashboardStatsApiV1AdminDashboardStatsGet,
   readAllActivitiesApiV1ActivitiesGet,
   readDashboardStatsApiV1DashboardStatsGet,
+  readinessHealthReadyGet,
+  readMeApiV1UsersMeGet,
   readMyActivitiesApiV1ActivitiesMeGet,
   readPasswordHistoryApiV1UsersMePasswordHistoryGet,
-  readSecureApiV1LoginSecureDataGet,
   readSystemLogsApiV1AdminDashboardLogsGet,
   readTodoByIdApiV1TodosIdGet,
   readTodosApiV1TodosGet,
-  readUserByEmailApiV1UsersByEmailEmailGet,
-  readUserByIdApiV1UsersByIdIdGet,
+  readUserByIdApiV1UsersIdGet,
   readUsersApiV1UsersGet,
-  recoverPasswordApiV1LoginPasswordRecoveryEmailPost,
+  recoverPasswordApiV1LoginPasswordRecoveryPost,
+  refreshAccessTokenApiV1LoginRefreshTokenPost,
   registerUserApiV1LoginSignupPost,
-  testEmailTestEmailPost,
+  resetPasswordApiV1LoginResetPasswordPost,
+  sendTestEmailApiV1AdminDashboardTestEmailPost,
   triggerErrorApiV1AdminDashboardErrorTestGet,
+  updateMeApiV1UsersMePatch,
   updatePasswordApiV1UsersPasswordPatch,
   updateTodoApiV1TodosIdPatch,
   updateUserApiV1UsersIdPatch,
 } from "../sdk.gen";
 import type {
-  CheckDatabaseConnectionApiV1CheckDbConnectionGetData,
-  CheckDatabaseConnectionApiV1CheckDbConnectionGetError,
-  CheckDatabaseConnectionApiV1CheckDbConnectionGetResponse,
   CreateTodoApiV1TodosPostData,
   CreateTodoApiV1TodosPostError,
   CreateTodoApiV1TodosPostResponse,
@@ -61,23 +58,18 @@ import type {
   GetCurrentUserApiV1LoginCurrentUserGetData,
   GetCurrentUserApiV1LoginCurrentUserGetError,
   GetCurrentUserApiV1LoginCurrentUserGetResponse,
-  GetCustomWelcomeMessageApiV1UserNameGetData,
-  GetCustomWelcomeMessageApiV1UserNameGetError,
-  GetCustomWelcomeMessageApiV1UserNameGetResponse,
-  GetEnvSettingsApiV1GetEnvironmentGetData,
-  GetEnvSettingsApiV1GetEnvironmentGetError,
-  GetEnvSettingsApiV1GetEnvironmentGetResponse,
-  GetWelcomeMessageApiV1GetData,
-  GetWelcomeMessageApiV1GetError,
-  GetWelcomeMessageApiV1GetResponse,
-  HealthHealthGetData,
-  HealthHealthGetError,
-  HealthHealthGetResponse,
+  LivenessHealthGetData,
+  LivenessHealthGetError,
+  LivenessHealthGetResponse,
+  LivenessHealthLiveGetData,
+  LivenessHealthLiveGetError,
+  LivenessHealthLiveGetResponse,
   LoginAccessTokenApiV1LoginAccessTokenPostData,
   LoginAccessTokenApiV1LoginAccessTokenPostError,
   LoginAccessTokenApiV1LoginAccessTokenPostResponse,
-  MetricsMetricsGetData,
-  MetricsMetricsGetError,
+  LogoutApiV1LoginLogoutPostData,
+  LogoutApiV1LoginLogoutPostError,
+  LogoutApiV1LoginLogoutPostResponse,
   ReadAdminDashboardStatsApiV1AdminDashboardStatsGetData,
   ReadAdminDashboardStatsApiV1AdminDashboardStatsGetError,
   ReadAdminDashboardStatsApiV1AdminDashboardStatsGetResponse,
@@ -87,15 +79,18 @@ import type {
   ReadDashboardStatsApiV1DashboardStatsGetData,
   ReadDashboardStatsApiV1DashboardStatsGetError,
   ReadDashboardStatsApiV1DashboardStatsGetResponse,
+  ReadinessHealthReadyGetData,
+  ReadinessHealthReadyGetError,
+  ReadinessHealthReadyGetResponse,
+  ReadMeApiV1UsersMeGetData,
+  ReadMeApiV1UsersMeGetError,
+  ReadMeApiV1UsersMeGetResponse,
   ReadMyActivitiesApiV1ActivitiesMeGetData,
   ReadMyActivitiesApiV1ActivitiesMeGetError,
   ReadMyActivitiesApiV1ActivitiesMeGetResponse,
   ReadPasswordHistoryApiV1UsersMePasswordHistoryGetData,
   ReadPasswordHistoryApiV1UsersMePasswordHistoryGetError,
   ReadPasswordHistoryApiV1UsersMePasswordHistoryGetResponse,
-  ReadSecureApiV1LoginSecureDataGetData,
-  ReadSecureApiV1LoginSecureDataGetError,
-  ReadSecureApiV1LoginSecureDataGetResponse,
   ReadSystemLogsApiV1AdminDashboardLogsGetData,
   ReadSystemLogsApiV1AdminDashboardLogsGetError,
   ReadSystemLogsApiV1AdminDashboardLogsGetResponse,
@@ -105,26 +100,32 @@ import type {
   ReadTodosApiV1TodosGetData,
   ReadTodosApiV1TodosGetError,
   ReadTodosApiV1TodosGetResponse,
-  ReadUserByEmailApiV1UsersByEmailEmailGetData,
-  ReadUserByEmailApiV1UsersByEmailEmailGetError,
-  ReadUserByEmailApiV1UsersByEmailEmailGetResponse,
-  ReadUserByIdApiV1UsersByIdIdGetData,
-  ReadUserByIdApiV1UsersByIdIdGetError,
-  ReadUserByIdApiV1UsersByIdIdGetResponse,
+  ReadUserByIdApiV1UsersIdGetData,
+  ReadUserByIdApiV1UsersIdGetError,
+  ReadUserByIdApiV1UsersIdGetResponse,
   ReadUsersApiV1UsersGetData,
   ReadUsersApiV1UsersGetError,
   ReadUsersApiV1UsersGetResponse,
-  RecoverPasswordApiV1LoginPasswordRecoveryEmailPostData,
-  RecoverPasswordApiV1LoginPasswordRecoveryEmailPostError,
-  RecoverPasswordApiV1LoginPasswordRecoveryEmailPostResponse,
+  RecoverPasswordApiV1LoginPasswordRecoveryPostData,
+  RecoverPasswordApiV1LoginPasswordRecoveryPostError,
+  RecoverPasswordApiV1LoginPasswordRecoveryPostResponse,
+  RefreshAccessTokenApiV1LoginRefreshTokenPostData,
+  RefreshAccessTokenApiV1LoginRefreshTokenPostError,
+  RefreshAccessTokenApiV1LoginRefreshTokenPostResponse,
   RegisterUserApiV1LoginSignupPostData,
   RegisterUserApiV1LoginSignupPostError,
   RegisterUserApiV1LoginSignupPostResponse,
-  TestEmailTestEmailPostData,
-  TestEmailTestEmailPostError,
-  TestEmailTestEmailPostResponse,
+  ResetPasswordApiV1LoginResetPasswordPostData,
+  ResetPasswordApiV1LoginResetPasswordPostError,
+  ResetPasswordApiV1LoginResetPasswordPostResponse,
+  SendTestEmailApiV1AdminDashboardTestEmailPostData,
+  SendTestEmailApiV1AdminDashboardTestEmailPostError,
+  SendTestEmailApiV1AdminDashboardTestEmailPostResponse,
   TriggerErrorApiV1AdminDashboardErrorTestGetData,
   TriggerErrorApiV1AdminDashboardErrorTestGetError,
+  UpdateMeApiV1UsersMePatchData,
+  UpdateMeApiV1UsersMePatchError,
+  UpdateMeApiV1UsersMePatchResponse,
   UpdatePasswordApiV1UsersPasswordPatchData,
   UpdatePasswordApiV1UsersPasswordPatchError,
   UpdatePasswordApiV1UsersPasswordPatchResponse,
@@ -176,26 +177,26 @@ const createQueryKey = <TOptions extends Options>(
   return [params];
 };
 
-export const metricsMetricsGetQueryKey = (
-  options?: Options<MetricsMetricsGetData>,
-) => createQueryKey("metricsMetricsGet", options);
+export const readAllActivitiesApiV1ActivitiesGetQueryKey = (
+  options?: Options<ReadAllActivitiesApiV1ActivitiesGetData>,
+) => createQueryKey("readAllActivitiesApiV1ActivitiesGet", options);
 
 /**
- * Metrics
+ * Read All Activities
  *
- * Endpoint that serves Prometheus metrics.
+ * Retrieve all system-wide activities (SUPER users only).
  */
-export const metricsMetricsGetOptions = (
-  options?: Options<MetricsMetricsGetData>,
+export const readAllActivitiesApiV1ActivitiesGetOptions = (
+  options?: Options<ReadAllActivitiesApiV1ActivitiesGetData>,
 ) =>
   queryOptions<
-    unknown,
-    MetricsMetricsGetError,
-    unknown,
-    ReturnType<typeof metricsMetricsGetQueryKey>
+    ReadAllActivitiesApiV1ActivitiesGetResponse,
+    ReadAllActivitiesApiV1ActivitiesGetError,
+    ReadAllActivitiesApiV1ActivitiesGetResponse,
+    ReturnType<typeof readAllActivitiesApiV1ActivitiesGetQueryKey>
   >({
     queryFn: async ({ queryKey, signal }) => {
-      const { data } = await metricsMetricsGet({
+      const { data } = await readAllActivitiesApiV1ActivitiesGet({
         ...options,
         ...queryKey[0],
         signal,
@@ -203,148 +204,7 @@ export const metricsMetricsGetOptions = (
       });
       return data;
     },
-    queryKey: metricsMetricsGetQueryKey(options),
-  });
-
-export const checkDatabaseConnectionApiV1CheckDbConnectionGetQueryKey = (
-  options?: Options<CheckDatabaseConnectionApiV1CheckDbConnectionGetData>,
-) =>
-  createQueryKey("checkDatabaseConnectionApiV1CheckDbConnectionGet", options);
-
-/**
- * Check Database Connection
- */
-export const checkDatabaseConnectionApiV1CheckDbConnectionGetOptions = (
-  options?: Options<CheckDatabaseConnectionApiV1CheckDbConnectionGetData>,
-) =>
-  queryOptions<
-    CheckDatabaseConnectionApiV1CheckDbConnectionGetResponse,
-    CheckDatabaseConnectionApiV1CheckDbConnectionGetError,
-    CheckDatabaseConnectionApiV1CheckDbConnectionGetResponse,
-    ReturnType<typeof checkDatabaseConnectionApiV1CheckDbConnectionGetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await checkDatabaseConnectionApiV1CheckDbConnectionGet({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: checkDatabaseConnectionApiV1CheckDbConnectionGetQueryKey(options),
-  });
-
-export const getEnvSettingsApiV1GetEnvironmentGetQueryKey = (
-  options?: Options<GetEnvSettingsApiV1GetEnvironmentGetData>,
-) => createQueryKey("getEnvSettingsApiV1GetEnvironmentGet", options);
-
-/**
- * Get Env Settings
- */
-export const getEnvSettingsApiV1GetEnvironmentGetOptions = (
-  options?: Options<GetEnvSettingsApiV1GetEnvironmentGetData>,
-) =>
-  queryOptions<
-    GetEnvSettingsApiV1GetEnvironmentGetResponse,
-    GetEnvSettingsApiV1GetEnvironmentGetError,
-    GetEnvSettingsApiV1GetEnvironmentGetResponse,
-    ReturnType<typeof getEnvSettingsApiV1GetEnvironmentGetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await getEnvSettingsApiV1GetEnvironmentGet({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: getEnvSettingsApiV1GetEnvironmentGetQueryKey(options),
-  });
-
-export const getCustomWelcomeMessageApiV1UserNameGetQueryKey = (
-  options: Options<GetCustomWelcomeMessageApiV1UserNameGetData>,
-) => createQueryKey("getCustomWelcomeMessageApiV1UserNameGet", options);
-
-/**
- * Get Custom Welcome Message
- */
-export const getCustomWelcomeMessageApiV1UserNameGetOptions = (
-  options: Options<GetCustomWelcomeMessageApiV1UserNameGetData>,
-) =>
-  queryOptions<
-    GetCustomWelcomeMessageApiV1UserNameGetResponse,
-    GetCustomWelcomeMessageApiV1UserNameGetError,
-    GetCustomWelcomeMessageApiV1UserNameGetResponse,
-    ReturnType<typeof getCustomWelcomeMessageApiV1UserNameGetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await getCustomWelcomeMessageApiV1UserNameGet({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: getCustomWelcomeMessageApiV1UserNameGetQueryKey(options),
-  });
-
-export const getWelcomeMessageApiV1GetQueryKey = (
-  options?: Options<GetWelcomeMessageApiV1GetData>,
-) => createQueryKey("getWelcomeMessageApiV1Get", options);
-
-/**
- * Get Welcome Message
- */
-export const getWelcomeMessageApiV1GetOptions = (
-  options?: Options<GetWelcomeMessageApiV1GetData>,
-) =>
-  queryOptions<
-    GetWelcomeMessageApiV1GetResponse,
-    GetWelcomeMessageApiV1GetError,
-    GetWelcomeMessageApiV1GetResponse,
-    ReturnType<typeof getWelcomeMessageApiV1GetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await getWelcomeMessageApiV1Get({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: getWelcomeMessageApiV1GetQueryKey(options),
-  });
-
-export const readUsersApiV1UsersGetQueryKey = (
-  options?: Options<ReadUsersApiV1UsersGetData>,
-) => createQueryKey("readUsersApiV1UsersGet", options);
-
-/**
- * Read Users
- */
-export const readUsersApiV1UsersGetOptions = (
-  options?: Options<ReadUsersApiV1UsersGetData>,
-) =>
-  queryOptions<
-    ReadUsersApiV1UsersGetResponse,
-    ReadUsersApiV1UsersGetError,
-    ReadUsersApiV1UsersGetResponse,
-    ReturnType<typeof readUsersApiV1UsersGetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await readUsersApiV1UsersGet({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: readUsersApiV1UsersGetQueryKey(options),
+    queryKey: readAllActivitiesApiV1ActivitiesGetQueryKey(options),
   });
 
 const createInfiniteParams = <
@@ -381,25 +241,27 @@ const createInfiniteParams = <
   return params as unknown as typeof page;
 };
 
-export const readUsersApiV1UsersGetInfiniteQueryKey = (
-  options?: Options<ReadUsersApiV1UsersGetData>,
-): QueryKey<Options<ReadUsersApiV1UsersGetData>> =>
-  createQueryKey("readUsersApiV1UsersGet", options, true);
+export const readAllActivitiesApiV1ActivitiesGetInfiniteQueryKey = (
+  options?: Options<ReadAllActivitiesApiV1ActivitiesGetData>,
+): QueryKey<Options<ReadAllActivitiesApiV1ActivitiesGetData>> =>
+  createQueryKey("readAllActivitiesApiV1ActivitiesGet", options, true);
 
 /**
- * Read Users
+ * Read All Activities
+ *
+ * Retrieve all system-wide activities (SUPER users only).
  */
-export const readUsersApiV1UsersGetInfiniteOptions = (
-  options?: Options<ReadUsersApiV1UsersGetData>,
+export const readAllActivitiesApiV1ActivitiesGetInfiniteOptions = (
+  options?: Options<ReadAllActivitiesApiV1ActivitiesGetData>,
 ) =>
   infiniteQueryOptions<
-    ReadUsersApiV1UsersGetResponse,
-    ReadUsersApiV1UsersGetError,
-    InfiniteData<ReadUsersApiV1UsersGetResponse>,
-    QueryKey<Options<ReadUsersApiV1UsersGetData>>,
+    ReadAllActivitiesApiV1ActivitiesGetResponse,
+    ReadAllActivitiesApiV1ActivitiesGetError,
+    InfiniteData<ReadAllActivitiesApiV1ActivitiesGetResponse>,
+    QueryKey<Options<ReadAllActivitiesApiV1ActivitiesGetData>>,
     | number
     | Pick<
-        QueryKey<Options<ReadUsersApiV1UsersGetData>>[0],
+        QueryKey<Options<ReadAllActivitiesApiV1ActivitiesGetData>>[0],
         "body" | "headers" | "path" | "query"
       >
   >(
@@ -408,7 +270,7 @@ export const readUsersApiV1UsersGetInfiniteOptions = (
       queryFn: async ({ pageParam, queryKey, signal }) => {
         // @ts-ignore
         const page: Pick<
-          QueryKey<Options<ReadUsersApiV1UsersGetData>>[0],
+          QueryKey<Options<ReadAllActivitiesApiV1ActivitiesGetData>>[0],
           "body" | "headers" | "path" | "query"
         > =
           typeof pageParam === "object"
@@ -419,7 +281,7 @@ export const readUsersApiV1UsersGetInfiniteOptions = (
                 },
               };
         const params = createInfiniteParams(queryKey, page);
-        const { data } = await readUsersApiV1UsersGet({
+        const { data } = await readAllActivitiesApiV1ActivitiesGet({
           ...options,
           ...params,
           signal,
@@ -427,142 +289,324 @@ export const readUsersApiV1UsersGetInfiniteOptions = (
         });
         return data;
       },
-      queryKey: readUsersApiV1UsersGetInfiniteQueryKey(options),
+      queryKey: readAllActivitiesApiV1ActivitiesGetInfiniteQueryKey(options),
     },
   );
 
-/**
- * Create User
- */
-export const createUserApiV1UsersPostMutation = (
-  options?: Partial<Options<CreateUserApiV1UsersPostData>>,
-): UseMutationOptions<
-  CreateUserApiV1UsersPostResponse,
-  CreateUserApiV1UsersPostError,
-  Options<CreateUserApiV1UsersPostData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    CreateUserApiV1UsersPostResponse,
-    CreateUserApiV1UsersPostError,
-    Options<CreateUserApiV1UsersPostData>
-  > = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await createUserApiV1UsersPost({
-        ...options,
-        ...fnOptions,
-        throwOnError: true,
-      });
-      return data;
-    },
-  };
-  return mutationOptions;
-};
-
-export const readUserByIdApiV1UsersByIdIdGetQueryKey = (
-  options: Options<ReadUserByIdApiV1UsersByIdIdGetData>,
-) => createQueryKey("readUserByIdApiV1UsersByIdIdGet", options);
+export const readMyActivitiesApiV1ActivitiesMeGetQueryKey = (
+  options?: Options<ReadMyActivitiesApiV1ActivitiesMeGetData>,
+) => createQueryKey("readMyActivitiesApiV1ActivitiesMeGet", options);
 
 /**
- * Read User By Id
- */
-export const readUserByIdApiV1UsersByIdIdGetOptions = (
-  options: Options<ReadUserByIdApiV1UsersByIdIdGetData>,
-) =>
-  queryOptions<
-    ReadUserByIdApiV1UsersByIdIdGetResponse,
-    ReadUserByIdApiV1UsersByIdIdGetError,
-    ReadUserByIdApiV1UsersByIdIdGetResponse,
-    ReturnType<typeof readUserByIdApiV1UsersByIdIdGetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await readUserByIdApiV1UsersByIdIdGet({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: readUserByIdApiV1UsersByIdIdGetQueryKey(options),
-  });
-
-export const readUserByEmailApiV1UsersByEmailEmailGetQueryKey = (
-  options: Options<ReadUserByEmailApiV1UsersByEmailEmailGetData>,
-) => createQueryKey("readUserByEmailApiV1UsersByEmailEmailGet", options);
-
-/**
- * Read User By Email
- */
-export const readUserByEmailApiV1UsersByEmailEmailGetOptions = (
-  options: Options<ReadUserByEmailApiV1UsersByEmailEmailGetData>,
-) =>
-  queryOptions<
-    ReadUserByEmailApiV1UsersByEmailEmailGetResponse,
-    ReadUserByEmailApiV1UsersByEmailEmailGetError,
-    ReadUserByEmailApiV1UsersByEmailEmailGetResponse,
-    ReturnType<typeof readUserByEmailApiV1UsersByEmailEmailGetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await readUserByEmailApiV1UsersByEmailEmailGet({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: readUserByEmailApiV1UsersByEmailEmailGetQueryKey(options),
-  });
-
-export const readPasswordHistoryApiV1UsersMePasswordHistoryGetQueryKey = (
-  options?: Options<ReadPasswordHistoryApiV1UsersMePasswordHistoryGetData>,
-) =>
-  createQueryKey("readPasswordHistoryApiV1UsersMePasswordHistoryGet", options);
-
-/**
- * Read Password History
+ * Read My Activities
  *
- * Retrieve the last 5 password changes for the authenticated user.
+ * Retrieve the last 20 activities for the authenticated user.
  */
-export const readPasswordHistoryApiV1UsersMePasswordHistoryGetOptions = (
-  options?: Options<ReadPasswordHistoryApiV1UsersMePasswordHistoryGetData>,
+export const readMyActivitiesApiV1ActivitiesMeGetOptions = (
+  options?: Options<ReadMyActivitiesApiV1ActivitiesMeGetData>,
 ) =>
   queryOptions<
-    ReadPasswordHistoryApiV1UsersMePasswordHistoryGetResponse,
-    ReadPasswordHistoryApiV1UsersMePasswordHistoryGetError,
-    ReadPasswordHistoryApiV1UsersMePasswordHistoryGetResponse,
-    ReturnType<typeof readPasswordHistoryApiV1UsersMePasswordHistoryGetQueryKey>
+    ReadMyActivitiesApiV1ActivitiesMeGetResponse,
+    ReadMyActivitiesApiV1ActivitiesMeGetError,
+    ReadMyActivitiesApiV1ActivitiesMeGetResponse,
+    ReturnType<typeof readMyActivitiesApiV1ActivitiesMeGetQueryKey>
   >({
     queryFn: async ({ queryKey, signal }) => {
-      const { data } = await readPasswordHistoryApiV1UsersMePasswordHistoryGet({
+      const { data } = await readMyActivitiesApiV1ActivitiesMeGet({
         ...options,
         ...queryKey[0],
         signal,
         throwOnError: true,
       });
+      return data;
+    },
+    queryKey: readMyActivitiesApiV1ActivitiesMeGetQueryKey(options),
+  });
+
+export const triggerErrorApiV1AdminDashboardErrorTestGetQueryKey = (
+  options?: Options<TriggerErrorApiV1AdminDashboardErrorTestGetData>,
+) => createQueryKey("triggerErrorApiV1AdminDashboardErrorTestGet", options);
+
+/**
+ * Trigger Error
+ *
+ * Raise an unhandled error to verify error logging and alerting (SUPER only).
+ */
+export const triggerErrorApiV1AdminDashboardErrorTestGetOptions = (
+  options?: Options<TriggerErrorApiV1AdminDashboardErrorTestGetData>,
+) =>
+  queryOptions<
+    unknown,
+    TriggerErrorApiV1AdminDashboardErrorTestGetError,
+    unknown,
+    ReturnType<typeof triggerErrorApiV1AdminDashboardErrorTestGetQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await triggerErrorApiV1AdminDashboardErrorTestGet({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: triggerErrorApiV1AdminDashboardErrorTestGetQueryKey(options),
+  });
+
+export const readSystemLogsApiV1AdminDashboardLogsGetQueryKey = (
+  options?: Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>,
+) => createQueryKey("readSystemLogsApiV1AdminDashboardLogsGet", options);
+
+/**
+ * Read System Logs
+ *
+ * System error logs, newest first (SUPER only).
+ */
+export const readSystemLogsApiV1AdminDashboardLogsGetOptions = (
+  options?: Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>,
+) =>
+  queryOptions<
+    ReadSystemLogsApiV1AdminDashboardLogsGetResponse,
+    ReadSystemLogsApiV1AdminDashboardLogsGetError,
+    ReadSystemLogsApiV1AdminDashboardLogsGetResponse,
+    ReturnType<typeof readSystemLogsApiV1AdminDashboardLogsGetQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await readSystemLogsApiV1AdminDashboardLogsGet({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: readSystemLogsApiV1AdminDashboardLogsGetQueryKey(options),
+  });
+
+export const readSystemLogsApiV1AdminDashboardLogsGetInfiniteQueryKey = (
+  options?: Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>,
+): QueryKey<Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>> =>
+  createQueryKey("readSystemLogsApiV1AdminDashboardLogsGet", options, true);
+
+/**
+ * Read System Logs
+ *
+ * System error logs, newest first (SUPER only).
+ */
+export const readSystemLogsApiV1AdminDashboardLogsGetInfiniteOptions = (
+  options?: Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>,
+) =>
+  infiniteQueryOptions<
+    ReadSystemLogsApiV1AdminDashboardLogsGetResponse,
+    ReadSystemLogsApiV1AdminDashboardLogsGetError,
+    InfiniteData<ReadSystemLogsApiV1AdminDashboardLogsGetResponse>,
+    QueryKey<Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>>,
+    | number
+    | Pick<
+        QueryKey<Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>>[0],
+        "body" | "headers" | "path" | "query"
+      >
+  >(
+    // @ts-ignore
+    {
+      queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<
+          QueryKey<Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>>[0],
+          "body" | "headers" | "path" | "query"
+        > =
+          typeof pageParam === "object"
+            ? pageParam
+            : {
+                query: {
+                  page: pageParam,
+                },
+              };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await readSystemLogsApiV1AdminDashboardLogsGet({
+          ...options,
+          ...params,
+          signal,
+          throwOnError: true,
+        });
+        return data;
+      },
+      queryKey:
+        readSystemLogsApiV1AdminDashboardLogsGetInfiniteQueryKey(options),
+    },
+  );
+
+export const readAdminDashboardStatsApiV1AdminDashboardStatsGetQueryKey = (
+  options?: Options<ReadAdminDashboardStatsApiV1AdminDashboardStatsGetData>,
+) =>
+  createQueryKey("readAdminDashboardStatsApiV1AdminDashboardStatsGet", options);
+
+/**
+ * Read Admin Dashboard Stats
+ *
+ * Regular-user activity metrics and trends (SUPER and ADMIN).
+ */
+export const readAdminDashboardStatsApiV1AdminDashboardStatsGetOptions = (
+  options?: Options<ReadAdminDashboardStatsApiV1AdminDashboardStatsGetData>,
+) =>
+  queryOptions<
+    ReadAdminDashboardStatsApiV1AdminDashboardStatsGetResponse,
+    ReadAdminDashboardStatsApiV1AdminDashboardStatsGetError,
+    ReadAdminDashboardStatsApiV1AdminDashboardStatsGetResponse,
+    ReturnType<
+      typeof readAdminDashboardStatsApiV1AdminDashboardStatsGetQueryKey
+    >
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await readAdminDashboardStatsApiV1AdminDashboardStatsGet(
+        {
+          ...options,
+          ...queryKey[0],
+          signal,
+          throwOnError: true,
+        },
+      );
       return data;
     },
     queryKey:
-      readPasswordHistoryApiV1UsersMePasswordHistoryGetQueryKey(options),
+      readAdminDashboardStatsApiV1AdminDashboardStatsGetQueryKey(options),
   });
 
 /**
- * Update Password
+ * Send Test Email
+ *
+ * Send a test email to verify SMTP settings (SUPER only).
  */
-export const updatePasswordApiV1UsersPasswordPatchMutation = (
-  options?: Partial<Options<UpdatePasswordApiV1UsersPasswordPatchData>>,
+export const sendTestEmailApiV1AdminDashboardTestEmailPostMutation = (
+  options?: Partial<Options<SendTestEmailApiV1AdminDashboardTestEmailPostData>>,
 ): UseMutationOptions<
-  UpdatePasswordApiV1UsersPasswordPatchResponse,
-  UpdatePasswordApiV1UsersPasswordPatchError,
-  Options<UpdatePasswordApiV1UsersPasswordPatchData>
+  SendTestEmailApiV1AdminDashboardTestEmailPostResponse,
+  SendTestEmailApiV1AdminDashboardTestEmailPostError,
+  Options<SendTestEmailApiV1AdminDashboardTestEmailPostData>
 > => {
   const mutationOptions: UseMutationOptions<
-    UpdatePasswordApiV1UsersPasswordPatchResponse,
-    UpdatePasswordApiV1UsersPasswordPatchError,
-    Options<UpdatePasswordApiV1UsersPasswordPatchData>
+    SendTestEmailApiV1AdminDashboardTestEmailPostResponse,
+    SendTestEmailApiV1AdminDashboardTestEmailPostError,
+    Options<SendTestEmailApiV1AdminDashboardTestEmailPostData>
   > = {
     mutationFn: async (fnOptions) => {
-      const { data } = await updatePasswordApiV1UsersPasswordPatch({
+      const { data } = await sendTestEmailApiV1AdminDashboardTestEmailPost({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const readDashboardStatsApiV1DashboardStatsGetQueryKey = (
+  options?: Options<ReadDashboardStatsApiV1DashboardStatsGetData>,
+) => createQueryKey("readDashboardStatsApiV1DashboardStatsGet", options);
+
+/**
+ * Read Dashboard Stats
+ *
+ * Retrieve comprehensive system and application metrics (SUPER users only).
+ */
+export const readDashboardStatsApiV1DashboardStatsGetOptions = (
+  options?: Options<ReadDashboardStatsApiV1DashboardStatsGetData>,
+) =>
+  queryOptions<
+    ReadDashboardStatsApiV1DashboardStatsGetResponse,
+    ReadDashboardStatsApiV1DashboardStatsGetError,
+    ReadDashboardStatsApiV1DashboardStatsGetResponse,
+    ReturnType<typeof readDashboardStatsApiV1DashboardStatsGetQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await readDashboardStatsApiV1DashboardStatsGet({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: readDashboardStatsApiV1DashboardStatsGetQueryKey(options),
+  });
+
+/**
+ * Login Access Token
+ *
+ * OAuth2 password flow. Returns an access token and a refresh token.
+ */
+export const loginAccessTokenApiV1LoginAccessTokenPostMutation = (
+  options?: Partial<Options<LoginAccessTokenApiV1LoginAccessTokenPostData>>,
+): UseMutationOptions<
+  LoginAccessTokenApiV1LoginAccessTokenPostResponse,
+  LoginAccessTokenApiV1LoginAccessTokenPostError,
+  Options<LoginAccessTokenApiV1LoginAccessTokenPostData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    LoginAccessTokenApiV1LoginAccessTokenPostResponse,
+    LoginAccessTokenApiV1LoginAccessTokenPostError,
+    Options<LoginAccessTokenApiV1LoginAccessTokenPostData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await loginAccessTokenApiV1LoginAccessTokenPost({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const getCurrentUserApiV1LoginCurrentUserGetQueryKey = (
+  options?: Options<GetCurrentUserApiV1LoginCurrentUserGetData>,
+) => createQueryKey("getCurrentUserApiV1LoginCurrentUserGet", options);
+
+/**
+ * Get Current User
+ */
+export const getCurrentUserApiV1LoginCurrentUserGetOptions = (
+  options?: Options<GetCurrentUserApiV1LoginCurrentUserGetData>,
+) =>
+  queryOptions<
+    GetCurrentUserApiV1LoginCurrentUserGetResponse,
+    GetCurrentUserApiV1LoginCurrentUserGetError,
+    GetCurrentUserApiV1LoginCurrentUserGetResponse,
+    ReturnType<typeof getCurrentUserApiV1LoginCurrentUserGetQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await getCurrentUserApiV1LoginCurrentUserGet({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: getCurrentUserApiV1LoginCurrentUserGetQueryKey(options),
+  });
+
+/**
+ * Logout
+ *
+ * Revoke all access and refresh tokens of the current user (all devices).
+ */
+export const logoutApiV1LoginLogoutPostMutation = (
+  options?: Partial<Options<LogoutApiV1LoginLogoutPostData>>,
+): UseMutationOptions<
+  LogoutApiV1LoginLogoutPostResponse,
+  LogoutApiV1LoginLogoutPostError,
+  Options<LogoutApiV1LoginLogoutPostData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    LogoutApiV1LoginLogoutPostResponse,
+    LogoutApiV1LoginLogoutPostError,
+    Options<LogoutApiV1LoginLogoutPostData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await logoutApiV1LoginLogoutPost({
         ...options,
         ...fnOptions,
         throwOnError: true,
@@ -574,22 +618,25 @@ export const updatePasswordApiV1UsersPasswordPatchMutation = (
 };
 
 /**
- * Delete User
+ * Recover Password
+ *
+ * Email a password-reset link. The response never reveals whether the
+ * address is registered.
  */
-export const deleteUserApiV1UsersIdDeleteMutation = (
-  options?: Partial<Options<DeleteUserApiV1UsersIdDeleteData>>,
+export const recoverPasswordApiV1LoginPasswordRecoveryPostMutation = (
+  options?: Partial<Options<RecoverPasswordApiV1LoginPasswordRecoveryPostData>>,
 ): UseMutationOptions<
-  DeleteUserApiV1UsersIdDeleteResponse,
-  DeleteUserApiV1UsersIdDeleteError,
-  Options<DeleteUserApiV1UsersIdDeleteData>
+  RecoverPasswordApiV1LoginPasswordRecoveryPostResponse,
+  RecoverPasswordApiV1LoginPasswordRecoveryPostError,
+  Options<RecoverPasswordApiV1LoginPasswordRecoveryPostData>
 > => {
   const mutationOptions: UseMutationOptions<
-    DeleteUserApiV1UsersIdDeleteResponse,
-    DeleteUserApiV1UsersIdDeleteError,
-    Options<DeleteUserApiV1UsersIdDeleteData>
+    RecoverPasswordApiV1LoginPasswordRecoveryPostResponse,
+    RecoverPasswordApiV1LoginPasswordRecoveryPostError,
+    Options<RecoverPasswordApiV1LoginPasswordRecoveryPostData>
   > = {
     mutationFn: async (fnOptions) => {
-      const { data } = await deleteUserApiV1UsersIdDelete({
+      const { data } = await recoverPasswordApiV1LoginPasswordRecoveryPost({
         ...options,
         ...fnOptions,
         throwOnError: true,
@@ -601,22 +648,83 @@ export const deleteUserApiV1UsersIdDeleteMutation = (
 };
 
 /**
- * Update User
+ * Refresh Access Token
+ *
+ * Exchange a valid refresh token for a new access/refresh token pair.
  */
-export const updateUserApiV1UsersIdPatchMutation = (
-  options?: Partial<Options<UpdateUserApiV1UsersIdPatchData>>,
+export const refreshAccessTokenApiV1LoginRefreshTokenPostMutation = (
+  options?: Partial<Options<RefreshAccessTokenApiV1LoginRefreshTokenPostData>>,
 ): UseMutationOptions<
-  UpdateUserApiV1UsersIdPatchResponse,
-  UpdateUserApiV1UsersIdPatchError,
-  Options<UpdateUserApiV1UsersIdPatchData>
+  RefreshAccessTokenApiV1LoginRefreshTokenPostResponse,
+  RefreshAccessTokenApiV1LoginRefreshTokenPostError,
+  Options<RefreshAccessTokenApiV1LoginRefreshTokenPostData>
 > => {
   const mutationOptions: UseMutationOptions<
-    UpdateUserApiV1UsersIdPatchResponse,
-    UpdateUserApiV1UsersIdPatchError,
-    Options<UpdateUserApiV1UsersIdPatchData>
+    RefreshAccessTokenApiV1LoginRefreshTokenPostResponse,
+    RefreshAccessTokenApiV1LoginRefreshTokenPostError,
+    Options<RefreshAccessTokenApiV1LoginRefreshTokenPostData>
   > = {
     mutationFn: async (fnOptions) => {
-      const { data } = await updateUserApiV1UsersIdPatch({
+      const { data } = await refreshAccessTokenApiV1LoginRefreshTokenPost({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+/**
+ * Reset Password
+ *
+ * Set a new password using the token from the recovery email. The token is
+ * single-use, and every existing session is signed out.
+ */
+export const resetPasswordApiV1LoginResetPasswordPostMutation = (
+  options?: Partial<Options<ResetPasswordApiV1LoginResetPasswordPostData>>,
+): UseMutationOptions<
+  ResetPasswordApiV1LoginResetPasswordPostResponse,
+  ResetPasswordApiV1LoginResetPasswordPostError,
+  Options<ResetPasswordApiV1LoginResetPasswordPostData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    ResetPasswordApiV1LoginResetPasswordPostResponse,
+    ResetPasswordApiV1LoginResetPasswordPostError,
+    Options<ResetPasswordApiV1LoginResetPasswordPostData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await resetPasswordApiV1LoginResetPasswordPost({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+/**
+ * Register User
+ *
+ * Public self-registration. New accounts always get the USER role.
+ */
+export const registerUserApiV1LoginSignupPostMutation = (
+  options?: Partial<Options<RegisterUserApiV1LoginSignupPostData>>,
+): UseMutationOptions<
+  RegisterUserApiV1LoginSignupPostResponse,
+  RegisterUserApiV1LoginSignupPostError,
+  Options<RegisterUserApiV1LoginSignupPostData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    RegisterUserApiV1LoginSignupPostResponse,
+    RegisterUserApiV1LoginSignupPostError,
+    Options<RegisterUserApiV1LoginSignupPostData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await registerUserApiV1LoginSignupPost({
         ...options,
         ...fnOptions,
         throwOnError: true,
@@ -633,6 +741,11 @@ export const readTodosApiV1TodosGetQueryKey = (
 
 /**
  * Read Todos
+ *
+ * List visible todos, newest first. ``count`` is the total, not the page size.
+ *
+ * SUPER sees all todos, ADMIN sees their own and regular users' todos,
+ * USER sees only their own.
  */
 export const readTodosApiV1TodosGetOptions = (
   options?: Options<ReadTodosApiV1TodosGetData>,
@@ -764,53 +877,26 @@ export const updateTodoApiV1TodosIdPatchMutation = (
   return mutationOptions;
 };
 
+export const readUsersApiV1UsersGetQueryKey = (
+  options?: Options<ReadUsersApiV1UsersGetData>,
+) => createQueryKey("readUsersApiV1UsersGet", options);
+
 /**
- * Login Access Token
+ * Read Users
  *
- * OAuth2 compatible token login, get an access token for future requests
+ * List users. ADMINs do not see SUPER users.
  */
-export const loginAccessTokenApiV1LoginAccessTokenPostMutation = (
-  options?: Partial<Options<LoginAccessTokenApiV1LoginAccessTokenPostData>>,
-): UseMutationOptions<
-  LoginAccessTokenApiV1LoginAccessTokenPostResponse,
-  LoginAccessTokenApiV1LoginAccessTokenPostError,
-  Options<LoginAccessTokenApiV1LoginAccessTokenPostData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    LoginAccessTokenApiV1LoginAccessTokenPostResponse,
-    LoginAccessTokenApiV1LoginAccessTokenPostError,
-    Options<LoginAccessTokenApiV1LoginAccessTokenPostData>
-  > = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await loginAccessTokenApiV1LoginAccessTokenPost({
-        ...options,
-        ...fnOptions,
-        throwOnError: true,
-      });
-      return data;
-    },
-  };
-  return mutationOptions;
-};
-
-export const readSecureApiV1LoginSecureDataGetQueryKey = (
-  options?: Options<ReadSecureApiV1LoginSecureDataGetData>,
-) => createQueryKey("readSecureApiV1LoginSecureDataGet", options);
-
-/**
- * Read Secure
- */
-export const readSecureApiV1LoginSecureDataGetOptions = (
-  options?: Options<ReadSecureApiV1LoginSecureDataGetData>,
+export const readUsersApiV1UsersGetOptions = (
+  options?: Options<ReadUsersApiV1UsersGetData>,
 ) =>
   queryOptions<
-    ReadSecureApiV1LoginSecureDataGetResponse,
-    ReadSecureApiV1LoginSecureDataGetError,
-    ReadSecureApiV1LoginSecureDataGetResponse,
-    ReturnType<typeof readSecureApiV1LoginSecureDataGetQueryKey>
+    ReadUsersApiV1UsersGetResponse,
+    ReadUsersApiV1UsersGetError,
+    ReadUsersApiV1UsersGetResponse,
+    ReturnType<typeof readUsersApiV1UsersGetQueryKey>
   >({
     queryFn: async ({ queryKey, signal }) => {
-      const { data } = await readSecureApiV1LoginSecureDataGet({
+      const { data } = await readUsersApiV1UsersGet({
         ...options,
         ...queryKey[0],
         signal,
@@ -818,178 +904,30 @@ export const readSecureApiV1LoginSecureDataGetOptions = (
       });
       return data;
     },
-    queryKey: readSecureApiV1LoginSecureDataGetQueryKey(options),
+    queryKey: readUsersApiV1UsersGetQueryKey(options),
   });
 
-export const getCurrentUserApiV1LoginCurrentUserGetQueryKey = (
-  options?: Options<GetCurrentUserApiV1LoginCurrentUserGetData>,
-) => createQueryKey("getCurrentUserApiV1LoginCurrentUserGet", options);
+export const readUsersApiV1UsersGetInfiniteQueryKey = (
+  options?: Options<ReadUsersApiV1UsersGetData>,
+): QueryKey<Options<ReadUsersApiV1UsersGetData>> =>
+  createQueryKey("readUsersApiV1UsersGet", options, true);
 
 /**
- * Get Current User
- */
-export const getCurrentUserApiV1LoginCurrentUserGetOptions = (
-  options?: Options<GetCurrentUserApiV1LoginCurrentUserGetData>,
-) =>
-  queryOptions<
-    GetCurrentUserApiV1LoginCurrentUserGetResponse,
-    GetCurrentUserApiV1LoginCurrentUserGetError,
-    GetCurrentUserApiV1LoginCurrentUserGetResponse,
-    ReturnType<typeof getCurrentUserApiV1LoginCurrentUserGetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await getCurrentUserApiV1LoginCurrentUserGet({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: getCurrentUserApiV1LoginCurrentUserGetQueryKey(options),
-  });
-
-/**
- * Register User
+ * Read Users
  *
- * Public signup endpoint for new users.
+ * List users. ADMINs do not see SUPER users.
  */
-export const registerUserApiV1LoginSignupPostMutation = (
-  options?: Partial<Options<RegisterUserApiV1LoginSignupPostData>>,
-): UseMutationOptions<
-  RegisterUserApiV1LoginSignupPostResponse,
-  RegisterUserApiV1LoginSignupPostError,
-  Options<RegisterUserApiV1LoginSignupPostData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    RegisterUserApiV1LoginSignupPostResponse,
-    RegisterUserApiV1LoginSignupPostError,
-    Options<RegisterUserApiV1LoginSignupPostData>
-  > = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await registerUserApiV1LoginSignupPost({
-        ...options,
-        ...fnOptions,
-        throwOnError: true,
-      });
-      return data;
-    },
-  };
-  return mutationOptions;
-};
-
-/**
- * Recover Password
- */
-export const recoverPasswordApiV1LoginPasswordRecoveryEmailPostMutation = (
-  options?: Partial<
-    Options<RecoverPasswordApiV1LoginPasswordRecoveryEmailPostData>
-  >,
-): UseMutationOptions<
-  RecoverPasswordApiV1LoginPasswordRecoveryEmailPostResponse,
-  RecoverPasswordApiV1LoginPasswordRecoveryEmailPostError,
-  Options<RecoverPasswordApiV1LoginPasswordRecoveryEmailPostData>
-> => {
-  const mutationOptions: UseMutationOptions<
-    RecoverPasswordApiV1LoginPasswordRecoveryEmailPostResponse,
-    RecoverPasswordApiV1LoginPasswordRecoveryEmailPostError,
-    Options<RecoverPasswordApiV1LoginPasswordRecoveryEmailPostData>
-  > = {
-    mutationFn: async (fnOptions) => {
-      const { data } = await recoverPasswordApiV1LoginPasswordRecoveryEmailPost(
-        {
-          ...options,
-          ...fnOptions,
-          throwOnError: true,
-        },
-      );
-      return data;
-    },
-  };
-  return mutationOptions;
-};
-
-export const readMyActivitiesApiV1ActivitiesMeGetQueryKey = (
-  options?: Options<ReadMyActivitiesApiV1ActivitiesMeGetData>,
-) => createQueryKey("readMyActivitiesApiV1ActivitiesMeGet", options);
-
-/**
- * Read My Activities
- *
- * Retrieve the last 20 activities for the authenticated user.
- */
-export const readMyActivitiesApiV1ActivitiesMeGetOptions = (
-  options?: Options<ReadMyActivitiesApiV1ActivitiesMeGetData>,
-) =>
-  queryOptions<
-    ReadMyActivitiesApiV1ActivitiesMeGetResponse,
-    ReadMyActivitiesApiV1ActivitiesMeGetError,
-    ReadMyActivitiesApiV1ActivitiesMeGetResponse,
-    ReturnType<typeof readMyActivitiesApiV1ActivitiesMeGetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await readMyActivitiesApiV1ActivitiesMeGet({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: readMyActivitiesApiV1ActivitiesMeGetQueryKey(options),
-  });
-
-export const readAllActivitiesApiV1ActivitiesGetQueryKey = (
-  options?: Options<ReadAllActivitiesApiV1ActivitiesGetData>,
-) => createQueryKey("readAllActivitiesApiV1ActivitiesGet", options);
-
-/**
- * Read All Activities
- *
- * Retrieve all system-wide activities (SUPER users only).
- */
-export const readAllActivitiesApiV1ActivitiesGetOptions = (
-  options?: Options<ReadAllActivitiesApiV1ActivitiesGetData>,
-) =>
-  queryOptions<
-    ReadAllActivitiesApiV1ActivitiesGetResponse,
-    ReadAllActivitiesApiV1ActivitiesGetError,
-    ReadAllActivitiesApiV1ActivitiesGetResponse,
-    ReturnType<typeof readAllActivitiesApiV1ActivitiesGetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await readAllActivitiesApiV1ActivitiesGet({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: readAllActivitiesApiV1ActivitiesGetQueryKey(options),
-  });
-
-export const readAllActivitiesApiV1ActivitiesGetInfiniteQueryKey = (
-  options?: Options<ReadAllActivitiesApiV1ActivitiesGetData>,
-): QueryKey<Options<ReadAllActivitiesApiV1ActivitiesGetData>> =>
-  createQueryKey("readAllActivitiesApiV1ActivitiesGet", options, true);
-
-/**
- * Read All Activities
- *
- * Retrieve all system-wide activities (SUPER users only).
- */
-export const readAllActivitiesApiV1ActivitiesGetInfiniteOptions = (
-  options?: Options<ReadAllActivitiesApiV1ActivitiesGetData>,
+export const readUsersApiV1UsersGetInfiniteOptions = (
+  options?: Options<ReadUsersApiV1UsersGetData>,
 ) =>
   infiniteQueryOptions<
-    ReadAllActivitiesApiV1ActivitiesGetResponse,
-    ReadAllActivitiesApiV1ActivitiesGetError,
-    InfiniteData<ReadAllActivitiesApiV1ActivitiesGetResponse>,
-    QueryKey<Options<ReadAllActivitiesApiV1ActivitiesGetData>>,
+    ReadUsersApiV1UsersGetResponse,
+    ReadUsersApiV1UsersGetError,
+    InfiniteData<ReadUsersApiV1UsersGetResponse>,
+    QueryKey<Options<ReadUsersApiV1UsersGetData>>,
     | number
     | Pick<
-        QueryKey<Options<ReadAllActivitiesApiV1ActivitiesGetData>>[0],
+        QueryKey<Options<ReadUsersApiV1UsersGetData>>[0],
         "body" | "headers" | "path" | "query"
       >
   >(
@@ -998,7 +936,7 @@ export const readAllActivitiesApiV1ActivitiesGetInfiniteOptions = (
       queryFn: async ({ pageParam, queryKey, signal }) => {
         // @ts-ignore
         const page: Pick<
-          QueryKey<Options<ReadAllActivitiesApiV1ActivitiesGetData>>[0],
+          QueryKey<Options<ReadUsersApiV1UsersGetData>>[0],
           "body" | "headers" | "path" | "query"
         > =
           typeof pageParam === "object"
@@ -1009,7 +947,7 @@ export const readAllActivitiesApiV1ActivitiesGetInfiniteOptions = (
                 },
               };
         const params = createInfiniteParams(queryKey, page);
-        const { data } = await readAllActivitiesApiV1ActivitiesGet({
+        const { data } = await readUsersApiV1UsersGet({
           ...options,
           ...params,
           signal,
@@ -1017,182 +955,29 @@ export const readAllActivitiesApiV1ActivitiesGetInfiniteOptions = (
         });
         return data;
       },
-      queryKey: readAllActivitiesApiV1ActivitiesGetInfiniteQueryKey(options),
+      queryKey: readUsersApiV1UsersGetInfiniteQueryKey(options),
     },
   );
 
-export const readDashboardStatsApiV1DashboardStatsGetQueryKey = (
-  options?: Options<ReadDashboardStatsApiV1DashboardStatsGetData>,
-) => createQueryKey("readDashboardStatsApiV1DashboardStatsGet", options);
-
 /**
- * Read Dashboard Stats
+ * Create User
  *
- * Retrieve comprehensive system and application metrics (SUPER users only).
+ * Create a user (SUPER: any role; ADMIN: regular users only).
  */
-export const readDashboardStatsApiV1DashboardStatsGetOptions = (
-  options?: Options<ReadDashboardStatsApiV1DashboardStatsGetData>,
-) =>
-  queryOptions<
-    ReadDashboardStatsApiV1DashboardStatsGetResponse,
-    ReadDashboardStatsApiV1DashboardStatsGetError,
-    ReadDashboardStatsApiV1DashboardStatsGetResponse,
-    ReturnType<typeof readDashboardStatsApiV1DashboardStatsGetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await readDashboardStatsApiV1DashboardStatsGet({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: readDashboardStatsApiV1DashboardStatsGetQueryKey(options),
-  });
-
-export const readAdminDashboardStatsApiV1AdminDashboardStatsGetQueryKey = (
-  options?: Options<ReadAdminDashboardStatsApiV1AdminDashboardStatsGetData>,
-) =>
-  createQueryKey("readAdminDashboardStatsApiV1AdminDashboardStatsGet", options);
-
-/**
- * Read Admin Dashboard Stats
- *
- * Retrieve user activity metrics and trends (SUPER and ADMIN users only).
- * Filters out activities from non-regular users.
- */
-export const readAdminDashboardStatsApiV1AdminDashboardStatsGetOptions = (
-  options?: Options<ReadAdminDashboardStatsApiV1AdminDashboardStatsGetData>,
-) =>
-  queryOptions<
-    ReadAdminDashboardStatsApiV1AdminDashboardStatsGetResponse,
-    ReadAdminDashboardStatsApiV1AdminDashboardStatsGetError,
-    ReadAdminDashboardStatsApiV1AdminDashboardStatsGetResponse,
-    ReturnType<
-      typeof readAdminDashboardStatsApiV1AdminDashboardStatsGetQueryKey
-    >
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await readAdminDashboardStatsApiV1AdminDashboardStatsGet(
-        {
-          ...options,
-          ...queryKey[0],
-          signal,
-          throwOnError: true,
-        },
-      );
-      return data;
-    },
-    queryKey:
-      readAdminDashboardStatsApiV1AdminDashboardStatsGetQueryKey(options),
-  });
-
-export const readSystemLogsApiV1AdminDashboardLogsGetQueryKey = (
-  options?: Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>,
-) => createQueryKey("readSystemLogsApiV1AdminDashboardLogsGet", options);
-
-/**
- * Read System Logs
- *
- * Retrieve recent system error logs (SUPER users only).
- */
-export const readSystemLogsApiV1AdminDashboardLogsGetOptions = (
-  options?: Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>,
-) =>
-  queryOptions<
-    ReadSystemLogsApiV1AdminDashboardLogsGetResponse,
-    ReadSystemLogsApiV1AdminDashboardLogsGetError,
-    ReadSystemLogsApiV1AdminDashboardLogsGetResponse,
-    ReturnType<typeof readSystemLogsApiV1AdminDashboardLogsGetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await readSystemLogsApiV1AdminDashboardLogsGet({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: readSystemLogsApiV1AdminDashboardLogsGetQueryKey(options),
-  });
-
-export const triggerErrorApiV1AdminDashboardErrorTestGetQueryKey = (
-  options?: Options<TriggerErrorApiV1AdminDashboardErrorTestGetData>,
-) => createQueryKey("triggerErrorApiV1AdminDashboardErrorTestGet", options);
-
-/**
- * Trigger Error
- *
- * Deliberately trigger an error to test the global exception handler (SUPER users only).
- */
-export const triggerErrorApiV1AdminDashboardErrorTestGetOptions = (
-  options?: Options<TriggerErrorApiV1AdminDashboardErrorTestGetData>,
-) =>
-  queryOptions<
-    unknown,
-    TriggerErrorApiV1AdminDashboardErrorTestGetError,
-    unknown,
-    ReturnType<typeof triggerErrorApiV1AdminDashboardErrorTestGetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await triggerErrorApiV1AdminDashboardErrorTestGet({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: triggerErrorApiV1AdminDashboardErrorTestGetQueryKey(options),
-  });
-
-export const healthHealthGetQueryKey = (
-  options?: Options<HealthHealthGetData>,
-) => createQueryKey("healthHealthGet", options);
-
-/**
- * Health
- */
-export const healthHealthGetOptions = (
-  options?: Options<HealthHealthGetData>,
-) =>
-  queryOptions<
-    HealthHealthGetResponse,
-    HealthHealthGetError,
-    HealthHealthGetResponse,
-    ReturnType<typeof healthHealthGetQueryKey>
-  >({
-    queryFn: async ({ queryKey, signal }) => {
-      const { data } = await healthHealthGet({
-        ...options,
-        ...queryKey[0],
-        signal,
-        throwOnError: true,
-      });
-      return data;
-    },
-    queryKey: healthHealthGetQueryKey(options),
-  });
-
-/**
- * Test Email
- */
-export const testEmailTestEmailPostMutation = (
-  options?: Partial<Options<TestEmailTestEmailPostData>>,
+export const createUserApiV1UsersPostMutation = (
+  options?: Partial<Options<CreateUserApiV1UsersPostData>>,
 ): UseMutationOptions<
-  TestEmailTestEmailPostResponse,
-  TestEmailTestEmailPostError,
-  Options<TestEmailTestEmailPostData>
+  CreateUserApiV1UsersPostResponse,
+  CreateUserApiV1UsersPostError,
+  Options<CreateUserApiV1UsersPostData>
 > => {
   const mutationOptions: UseMutationOptions<
-    TestEmailTestEmailPostResponse,
-    TestEmailTestEmailPostError,
-    Options<TestEmailTestEmailPostData>
+    CreateUserApiV1UsersPostResponse,
+    CreateUserApiV1UsersPostError,
+    Options<CreateUserApiV1UsersPostData>
   > = {
     mutationFn: async (fnOptions) => {
-      const { data } = await testEmailTestEmailPost({
+      const { data } = await createUserApiV1UsersPost({
         ...options,
         ...fnOptions,
         throwOnError: true,
@@ -1202,3 +987,292 @@ export const testEmailTestEmailPostMutation = (
   };
   return mutationOptions;
 };
+
+export const readMeApiV1UsersMeGetQueryKey = (
+  options?: Options<ReadMeApiV1UsersMeGetData>,
+) => createQueryKey("readMeApiV1UsersMeGet", options);
+
+/**
+ * Read Me
+ */
+export const readMeApiV1UsersMeGetOptions = (
+  options?: Options<ReadMeApiV1UsersMeGetData>,
+) =>
+  queryOptions<
+    ReadMeApiV1UsersMeGetResponse,
+    ReadMeApiV1UsersMeGetError,
+    ReadMeApiV1UsersMeGetResponse,
+    ReturnType<typeof readMeApiV1UsersMeGetQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await readMeApiV1UsersMeGet({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: readMeApiV1UsersMeGetQueryKey(options),
+  });
+
+/**
+ * Update Me
+ */
+export const updateMeApiV1UsersMePatchMutation = (
+  options?: Partial<Options<UpdateMeApiV1UsersMePatchData>>,
+): UseMutationOptions<
+  UpdateMeApiV1UsersMePatchResponse,
+  UpdateMeApiV1UsersMePatchError,
+  Options<UpdateMeApiV1UsersMePatchData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    UpdateMeApiV1UsersMePatchResponse,
+    UpdateMeApiV1UsersMePatchError,
+    Options<UpdateMeApiV1UsersMePatchData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await updateMeApiV1UsersMePatch({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const readPasswordHistoryApiV1UsersMePasswordHistoryGetQueryKey = (
+  options?: Options<ReadPasswordHistoryApiV1UsersMePasswordHistoryGetData>,
+) =>
+  createQueryKey("readPasswordHistoryApiV1UsersMePasswordHistoryGet", options);
+
+/**
+ * Read Password History
+ *
+ * The last 5 password changes of the current user (timestamps only).
+ */
+export const readPasswordHistoryApiV1UsersMePasswordHistoryGetOptions = (
+  options?: Options<ReadPasswordHistoryApiV1UsersMePasswordHistoryGetData>,
+) =>
+  queryOptions<
+    ReadPasswordHistoryApiV1UsersMePasswordHistoryGetResponse,
+    ReadPasswordHistoryApiV1UsersMePasswordHistoryGetError,
+    ReadPasswordHistoryApiV1UsersMePasswordHistoryGetResponse,
+    ReturnType<typeof readPasswordHistoryApiV1UsersMePasswordHistoryGetQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await readPasswordHistoryApiV1UsersMePasswordHistoryGet({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey:
+      readPasswordHistoryApiV1UsersMePasswordHistoryGetQueryKey(options),
+  });
+
+/**
+ * Update Password
+ *
+ * Change the current user's password. Signs out every session, so the
+ * client must log in again.
+ */
+export const updatePasswordApiV1UsersPasswordPatchMutation = (
+  options?: Partial<Options<UpdatePasswordApiV1UsersPasswordPatchData>>,
+): UseMutationOptions<
+  UpdatePasswordApiV1UsersPasswordPatchResponse,
+  UpdatePasswordApiV1UsersPasswordPatchError,
+  Options<UpdatePasswordApiV1UsersPasswordPatchData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    UpdatePasswordApiV1UsersPasswordPatchResponse,
+    UpdatePasswordApiV1UsersPasswordPatchError,
+    Options<UpdatePasswordApiV1UsersPasswordPatchData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await updatePasswordApiV1UsersPasswordPatch({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+/**
+ * Delete User
+ */
+export const deleteUserApiV1UsersIdDeleteMutation = (
+  options?: Partial<Options<DeleteUserApiV1UsersIdDeleteData>>,
+): UseMutationOptions<
+  DeleteUserApiV1UsersIdDeleteResponse,
+  DeleteUserApiV1UsersIdDeleteError,
+  Options<DeleteUserApiV1UsersIdDeleteData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    DeleteUserApiV1UsersIdDeleteResponse,
+    DeleteUserApiV1UsersIdDeleteError,
+    Options<DeleteUserApiV1UsersIdDeleteData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await deleteUserApiV1UsersIdDelete({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const readUserByIdApiV1UsersIdGetQueryKey = (
+  options: Options<ReadUserByIdApiV1UsersIdGetData>,
+) => createQueryKey("readUserByIdApiV1UsersIdGet", options);
+
+/**
+ * Read User By Id
+ */
+export const readUserByIdApiV1UsersIdGetOptions = (
+  options: Options<ReadUserByIdApiV1UsersIdGetData>,
+) =>
+  queryOptions<
+    ReadUserByIdApiV1UsersIdGetResponse,
+    ReadUserByIdApiV1UsersIdGetError,
+    ReadUserByIdApiV1UsersIdGetResponse,
+    ReturnType<typeof readUserByIdApiV1UsersIdGetQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await readUserByIdApiV1UsersIdGet({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: readUserByIdApiV1UsersIdGetQueryKey(options),
+  });
+
+/**
+ * Update User
+ */
+export const updateUserApiV1UsersIdPatchMutation = (
+  options?: Partial<Options<UpdateUserApiV1UsersIdPatchData>>,
+): UseMutationOptions<
+  UpdateUserApiV1UsersIdPatchResponse,
+  UpdateUserApiV1UsersIdPatchError,
+  Options<UpdateUserApiV1UsersIdPatchData>
+> => {
+  const mutationOptions: UseMutationOptions<
+    UpdateUserApiV1UsersIdPatchResponse,
+    UpdateUserApiV1UsersIdPatchError,
+    Options<UpdateUserApiV1UsersIdPatchData>
+  > = {
+    mutationFn: async (fnOptions) => {
+      const { data } = await updateUserApiV1UsersIdPatch({
+        ...options,
+        ...fnOptions,
+        throwOnError: true,
+      });
+      return data;
+    },
+  };
+  return mutationOptions;
+};
+
+export const livenessHealthGetQueryKey = (
+  options?: Options<LivenessHealthGetData>,
+) => createQueryKey("livenessHealthGet", options);
+
+/**
+ * Liveness
+ *
+ * The process is up and serving requests. Does not check dependencies.
+ */
+export const livenessHealthGetOptions = (
+  options?: Options<LivenessHealthGetData>,
+) =>
+  queryOptions<
+    LivenessHealthGetResponse,
+    LivenessHealthGetError,
+    LivenessHealthGetResponse,
+    ReturnType<typeof livenessHealthGetQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await livenessHealthGet({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: livenessHealthGetQueryKey(options),
+  });
+
+export const livenessHealthLiveGetQueryKey = (
+  options?: Options<LivenessHealthLiveGetData>,
+) => createQueryKey("livenessHealthLiveGet", options);
+
+/**
+ * Liveness
+ *
+ * The process is up and serving requests. Does not check dependencies.
+ */
+export const livenessHealthLiveGetOptions = (
+  options?: Options<LivenessHealthLiveGetData>,
+) =>
+  queryOptions<
+    LivenessHealthLiveGetResponse,
+    LivenessHealthLiveGetError,
+    LivenessHealthLiveGetResponse,
+    ReturnType<typeof livenessHealthLiveGetQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await livenessHealthLiveGet({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: livenessHealthLiveGetQueryKey(options),
+  });
+
+export const readinessHealthReadyGetQueryKey = (
+  options?: Options<ReadinessHealthReadyGetData>,
+) => createQueryKey("readinessHealthReadyGet", options);
+
+/**
+ * Readiness
+ *
+ * Dependencies (database) are reachable; safe to receive traffic.
+ */
+export const readinessHealthReadyGetOptions = (
+  options?: Options<ReadinessHealthReadyGetData>,
+) =>
+  queryOptions<
+    ReadinessHealthReadyGetResponse,
+    ReadinessHealthReadyGetError,
+    ReadinessHealthReadyGetResponse,
+    ReturnType<typeof readinessHealthReadyGetQueryKey>
+  >({
+    queryFn: async ({ queryKey, signal }) => {
+      const { data } = await readinessHealthReadyGet({
+        ...options,
+        ...queryKey[0],
+        signal,
+        throwOnError: true,
+      });
+      return data;
+    },
+    queryKey: readinessHealthReadyGetQueryKey(options),
+  });

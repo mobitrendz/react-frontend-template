@@ -8,9 +8,6 @@ import {
 } from "./client";
 import { client } from "./client.gen";
 import type {
-  CheckDatabaseConnectionApiV1CheckDbConnectionGetData,
-  CheckDatabaseConnectionApiV1CheckDbConnectionGetErrors,
-  CheckDatabaseConnectionApiV1CheckDbConnectionGetResponses,
   CreateTodoApiV1TodosPostData,
   CreateTodoApiV1TodosPostErrors,
   CreateTodoApiV1TodosPostResponses,
@@ -26,24 +23,18 @@ import type {
   GetCurrentUserApiV1LoginCurrentUserGetData,
   GetCurrentUserApiV1LoginCurrentUserGetErrors,
   GetCurrentUserApiV1LoginCurrentUserGetResponses,
-  GetCustomWelcomeMessageApiV1UserNameGetData,
-  GetCustomWelcomeMessageApiV1UserNameGetErrors,
-  GetCustomWelcomeMessageApiV1UserNameGetResponses,
-  GetEnvSettingsApiV1GetEnvironmentGetData,
-  GetEnvSettingsApiV1GetEnvironmentGetErrors,
-  GetEnvSettingsApiV1GetEnvironmentGetResponses,
-  GetWelcomeMessageApiV1GetData,
-  GetWelcomeMessageApiV1GetErrors,
-  GetWelcomeMessageApiV1GetResponses,
-  HealthHealthGetData,
-  HealthHealthGetErrors,
-  HealthHealthGetResponses,
+  LivenessHealthGetData,
+  LivenessHealthGetErrors,
+  LivenessHealthGetResponses,
+  LivenessHealthLiveGetData,
+  LivenessHealthLiveGetErrors,
+  LivenessHealthLiveGetResponses,
   LoginAccessTokenApiV1LoginAccessTokenPostData,
   LoginAccessTokenApiV1LoginAccessTokenPostErrors,
   LoginAccessTokenApiV1LoginAccessTokenPostResponses,
-  MetricsMetricsGetData,
-  MetricsMetricsGetErrors,
-  MetricsMetricsGetResponses,
+  LogoutApiV1LoginLogoutPostData,
+  LogoutApiV1LoginLogoutPostErrors,
+  LogoutApiV1LoginLogoutPostResponses,
   ReadAdminDashboardStatsApiV1AdminDashboardStatsGetData,
   ReadAdminDashboardStatsApiV1AdminDashboardStatsGetErrors,
   ReadAdminDashboardStatsApiV1AdminDashboardStatsGetResponses,
@@ -53,15 +44,18 @@ import type {
   ReadDashboardStatsApiV1DashboardStatsGetData,
   ReadDashboardStatsApiV1DashboardStatsGetErrors,
   ReadDashboardStatsApiV1DashboardStatsGetResponses,
+  ReadinessHealthReadyGetData,
+  ReadinessHealthReadyGetErrors,
+  ReadinessHealthReadyGetResponses,
+  ReadMeApiV1UsersMeGetData,
+  ReadMeApiV1UsersMeGetErrors,
+  ReadMeApiV1UsersMeGetResponses,
   ReadMyActivitiesApiV1ActivitiesMeGetData,
   ReadMyActivitiesApiV1ActivitiesMeGetErrors,
   ReadMyActivitiesApiV1ActivitiesMeGetResponses,
   ReadPasswordHistoryApiV1UsersMePasswordHistoryGetData,
   ReadPasswordHistoryApiV1UsersMePasswordHistoryGetErrors,
   ReadPasswordHistoryApiV1UsersMePasswordHistoryGetResponses,
-  ReadSecureApiV1LoginSecureDataGetData,
-  ReadSecureApiV1LoginSecureDataGetErrors,
-  ReadSecureApiV1LoginSecureDataGetResponses,
   ReadSystemLogsApiV1AdminDashboardLogsGetData,
   ReadSystemLogsApiV1AdminDashboardLogsGetErrors,
   ReadSystemLogsApiV1AdminDashboardLogsGetResponses,
@@ -71,27 +65,33 @@ import type {
   ReadTodosApiV1TodosGetData,
   ReadTodosApiV1TodosGetErrors,
   ReadTodosApiV1TodosGetResponses,
-  ReadUserByEmailApiV1UsersByEmailEmailGetData,
-  ReadUserByEmailApiV1UsersByEmailEmailGetErrors,
-  ReadUserByEmailApiV1UsersByEmailEmailGetResponses,
-  ReadUserByIdApiV1UsersByIdIdGetData,
-  ReadUserByIdApiV1UsersByIdIdGetErrors,
-  ReadUserByIdApiV1UsersByIdIdGetResponses,
+  ReadUserByIdApiV1UsersIdGetData,
+  ReadUserByIdApiV1UsersIdGetErrors,
+  ReadUserByIdApiV1UsersIdGetResponses,
   ReadUsersApiV1UsersGetData,
   ReadUsersApiV1UsersGetErrors,
   ReadUsersApiV1UsersGetResponses,
-  RecoverPasswordApiV1LoginPasswordRecoveryEmailPostData,
-  RecoverPasswordApiV1LoginPasswordRecoveryEmailPostErrors,
-  RecoverPasswordApiV1LoginPasswordRecoveryEmailPostResponses,
+  RecoverPasswordApiV1LoginPasswordRecoveryPostData,
+  RecoverPasswordApiV1LoginPasswordRecoveryPostErrors,
+  RecoverPasswordApiV1LoginPasswordRecoveryPostResponses,
+  RefreshAccessTokenApiV1LoginRefreshTokenPostData,
+  RefreshAccessTokenApiV1LoginRefreshTokenPostErrors,
+  RefreshAccessTokenApiV1LoginRefreshTokenPostResponses,
   RegisterUserApiV1LoginSignupPostData,
   RegisterUserApiV1LoginSignupPostErrors,
   RegisterUserApiV1LoginSignupPostResponses,
-  TestEmailTestEmailPostData,
-  TestEmailTestEmailPostErrors,
-  TestEmailTestEmailPostResponses,
+  ResetPasswordApiV1LoginResetPasswordPostData,
+  ResetPasswordApiV1LoginResetPasswordPostErrors,
+  ResetPasswordApiV1LoginResetPasswordPostResponses,
+  SendTestEmailApiV1AdminDashboardTestEmailPostData,
+  SendTestEmailApiV1AdminDashboardTestEmailPostErrors,
+  SendTestEmailApiV1AdminDashboardTestEmailPostResponses,
   TriggerErrorApiV1AdminDashboardErrorTestGetData,
   TriggerErrorApiV1AdminDashboardErrorTestGetErrors,
   TriggerErrorApiV1AdminDashboardErrorTestGetResponses,
+  UpdateMeApiV1UsersMePatchData,
+  UpdateMeApiV1UsersMePatchErrors,
+  UpdateMeApiV1UsersMePatchResponses,
   UpdatePasswordApiV1UsersPasswordPatchData,
   UpdatePasswordApiV1UsersPasswordPatchErrors,
   UpdatePasswordApiV1UsersPasswordPatchResponses,
@@ -122,186 +122,236 @@ export type Options<
 };
 
 /**
- * Metrics
+ * Read All Activities
  *
- * Endpoint that serves Prometheus metrics.
+ * Retrieve all system-wide activities (SUPER users only).
  */
-export const metricsMetricsGet = <ThrowOnError extends boolean = false>(
-  options?: Options<MetricsMetricsGetData, ThrowOnError>,
-) =>
-  (options?.client ?? client).get<
-    MetricsMetricsGetResponses,
-    MetricsMetricsGetErrors,
-    ThrowOnError
-  >({ url: "/metrics", ...options });
-
-/**
- * Check Database Connection
- */
-export const checkDatabaseConnectionApiV1CheckDbConnectionGet = <
+export const readAllActivitiesApiV1ActivitiesGet = <
   ThrowOnError extends boolean = false,
 >(
-  options?: Options<
-    CheckDatabaseConnectionApiV1CheckDbConnectionGetData,
-    ThrowOnError
-  >,
+  options?: Options<ReadAllActivitiesApiV1ActivitiesGetData, ThrowOnError>,
 ) =>
   (options?.client ?? client).get<
-    CheckDatabaseConnectionApiV1CheckDbConnectionGetResponses,
-    CheckDatabaseConnectionApiV1CheckDbConnectionGetErrors,
-    ThrowOnError
-  >({ url: "/api/v1/checkDBConnection", ...options });
-
-/**
- * Get Env Settings
- */
-export const getEnvSettingsApiV1GetEnvironmentGet = <
-  ThrowOnError extends boolean = false,
->(
-  options?: Options<GetEnvSettingsApiV1GetEnvironmentGetData, ThrowOnError>,
-) =>
-  (options?.client ?? client).get<
-    GetEnvSettingsApiV1GetEnvironmentGetResponses,
-    GetEnvSettingsApiV1GetEnvironmentGetErrors,
-    ThrowOnError
-  >({ url: "/api/v1/getEnvironment", ...options });
-
-/**
- * Get Custom Welcome Message
- */
-export const getCustomWelcomeMessageApiV1UserNameGet = <
-  ThrowOnError extends boolean = false,
->(
-  options: Options<GetCustomWelcomeMessageApiV1UserNameGetData, ThrowOnError>,
-) =>
-  (options.client ?? client).get<
-    GetCustomWelcomeMessageApiV1UserNameGetResponses,
-    GetCustomWelcomeMessageApiV1UserNameGetErrors,
-    ThrowOnError
-  >({ url: "/api/v1/{user_name}", ...options });
-
-/**
- * Get Welcome Message
- */
-export const getWelcomeMessageApiV1Get = <ThrowOnError extends boolean = false>(
-  options?: Options<GetWelcomeMessageApiV1GetData, ThrowOnError>,
-) =>
-  (options?.client ?? client).get<
-    GetWelcomeMessageApiV1GetResponses,
-    GetWelcomeMessageApiV1GetErrors,
-    ThrowOnError
-  >({ url: "/api/v1/", ...options });
-
-/**
- * Read Users
- */
-export const readUsersApiV1UsersGet = <ThrowOnError extends boolean = false>(
-  options?: Options<ReadUsersApiV1UsersGetData, ThrowOnError>,
-) =>
-  (options?.client ?? client).get<
-    ReadUsersApiV1UsersGetResponses,
-    ReadUsersApiV1UsersGetErrors,
+    ReadAllActivitiesApiV1ActivitiesGetResponses,
+    ReadAllActivitiesApiV1ActivitiesGetErrors,
     ThrowOnError
   >({
     security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/users/",
+    url: "/api/v1/activities/",
     ...options,
   });
 
 /**
- * Create User
+ * Read My Activities
+ *
+ * Retrieve the last 20 activities for the authenticated user.
  */
-export const createUserApiV1UsersPost = <ThrowOnError extends boolean = false>(
-  options: Options<CreateUserApiV1UsersPostData, ThrowOnError>,
+export const readMyActivitiesApiV1ActivitiesMeGet = <
+  ThrowOnError extends boolean = false,
+>(
+  options?: Options<ReadMyActivitiesApiV1ActivitiesMeGetData, ThrowOnError>,
+) =>
+  (options?.client ?? client).get<
+    ReadMyActivitiesApiV1ActivitiesMeGetResponses,
+    ReadMyActivitiesApiV1ActivitiesMeGetErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/api/v1/activities/me",
+    ...options,
+  });
+
+/**
+ * Trigger Error
+ *
+ * Raise an unhandled error to verify error logging and alerting (SUPER only).
+ */
+export const triggerErrorApiV1AdminDashboardErrorTestGet = <
+  ThrowOnError extends boolean = false,
+>(
+  options?: Options<
+    TriggerErrorApiV1AdminDashboardErrorTestGetData,
+    ThrowOnError
+  >,
+) =>
+  (options?.client ?? client).get<
+    TriggerErrorApiV1AdminDashboardErrorTestGetResponses,
+    TriggerErrorApiV1AdminDashboardErrorTestGetErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/api/v1/admin/dashboard/error-test",
+    ...options,
+  });
+
+/**
+ * Read System Logs
+ *
+ * System error logs, newest first (SUPER only).
+ */
+export const readSystemLogsApiV1AdminDashboardLogsGet = <
+  ThrowOnError extends boolean = false,
+>(
+  options?: Options<ReadSystemLogsApiV1AdminDashboardLogsGetData, ThrowOnError>,
+) =>
+  (options?.client ?? client).get<
+    ReadSystemLogsApiV1AdminDashboardLogsGetResponses,
+    ReadSystemLogsApiV1AdminDashboardLogsGetErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/api/v1/admin/dashboard/logs",
+    ...options,
+  });
+
+/**
+ * Read Admin Dashboard Stats
+ *
+ * Regular-user activity metrics and trends (SUPER and ADMIN).
+ */
+export const readAdminDashboardStatsApiV1AdminDashboardStatsGet = <
+  ThrowOnError extends boolean = false,
+>(
+  options?: Options<
+    ReadAdminDashboardStatsApiV1AdminDashboardStatsGetData,
+    ThrowOnError
+  >,
+) =>
+  (options?.client ?? client).get<
+    ReadAdminDashboardStatsApiV1AdminDashboardStatsGetResponses,
+    ReadAdminDashboardStatsApiV1AdminDashboardStatsGetErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/api/v1/admin/dashboard/stats",
+    ...options,
+  });
+
+/**
+ * Send Test Email
+ *
+ * Send a test email to verify SMTP settings (SUPER only).
+ */
+export const sendTestEmailApiV1AdminDashboardTestEmailPost = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<
+    SendTestEmailApiV1AdminDashboardTestEmailPostData,
+    ThrowOnError
+  >,
 ) =>
   (options.client ?? client).post<
-    CreateUserApiV1UsersPostResponses,
-    CreateUserApiV1UsersPostErrors,
+    SendTestEmailApiV1AdminDashboardTestEmailPostResponses,
+    SendTestEmailApiV1AdminDashboardTestEmailPostErrors,
     ThrowOnError
   >({
     security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/users/",
+    url: "/api/v1/admin/dashboard/test-email",
+    ...options,
+  });
+
+/**
+ * Read Dashboard Stats
+ *
+ * Retrieve comprehensive system and application metrics (SUPER users only).
+ */
+export const readDashboardStatsApiV1DashboardStatsGet = <
+  ThrowOnError extends boolean = false,
+>(
+  options?: Options<ReadDashboardStatsApiV1DashboardStatsGetData, ThrowOnError>,
+) =>
+  (options?.client ?? client).get<
+    ReadDashboardStatsApiV1DashboardStatsGetResponses,
+    ReadDashboardStatsApiV1DashboardStatsGetErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/api/v1/dashboard/stats",
+    ...options,
+  });
+
+/**
+ * Login Access Token
+ *
+ * OAuth2 password flow. Returns an access token and a refresh token.
+ */
+export const loginAccessTokenApiV1LoginAccessTokenPost = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<LoginAccessTokenApiV1LoginAccessTokenPostData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    LoginAccessTokenApiV1LoginAccessTokenPostResponses,
+    LoginAccessTokenApiV1LoginAccessTokenPostErrors,
+    ThrowOnError
+  >({
+    ...urlSearchParamsBodySerializer,
+    url: "/api/v1/login/access-token",
     ...options,
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": "application/x-www-form-urlencoded",
       ...options.headers,
     },
   });
 
 /**
- * Read User By Id
+ * Get Current User
  */
-export const readUserByIdApiV1UsersByIdIdGet = <
+export const getCurrentUserApiV1LoginCurrentUserGet = <
   ThrowOnError extends boolean = false,
 >(
-  options: Options<ReadUserByIdApiV1UsersByIdIdGetData, ThrowOnError>,
+  options?: Options<GetCurrentUserApiV1LoginCurrentUserGetData, ThrowOnError>,
 ) =>
-  (options.client ?? client).get<
-    ReadUserByIdApiV1UsersByIdIdGetResponses,
-    ReadUserByIdApiV1UsersByIdIdGetErrors,
+  (options?.client ?? client).get<
+    GetCurrentUserApiV1LoginCurrentUserGetResponses,
+    GetCurrentUserApiV1LoginCurrentUserGetErrors,
     ThrowOnError
   >({
     security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/users/byID/{id}",
+    url: "/api/v1/login/current-user",
     ...options,
   });
 
 /**
- * Read User By Email
- */
-export const readUserByEmailApiV1UsersByEmailEmailGet = <
-  ThrowOnError extends boolean = false,
->(
-  options: Options<ReadUserByEmailApiV1UsersByEmailEmailGetData, ThrowOnError>,
-) =>
-  (options.client ?? client).get<
-    ReadUserByEmailApiV1UsersByEmailEmailGetResponses,
-    ReadUserByEmailApiV1UsersByEmailEmailGetErrors,
-    ThrowOnError
-  >({
-    security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/users/byEmail/{email}",
-    ...options,
-  });
-
-/**
- * Read Password History
+ * Logout
  *
- * Retrieve the last 5 password changes for the authenticated user.
+ * Revoke all access and refresh tokens of the current user (all devices).
  */
-export const readPasswordHistoryApiV1UsersMePasswordHistoryGet = <
+export const logoutApiV1LoginLogoutPost = <
   ThrowOnError extends boolean = false,
 >(
-  options?: Options<
-    ReadPasswordHistoryApiV1UsersMePasswordHistoryGetData,
+  options?: Options<LogoutApiV1LoginLogoutPostData, ThrowOnError>,
+) =>
+  (options?.client ?? client).post<
+    LogoutApiV1LoginLogoutPostResponses,
+    LogoutApiV1LoginLogoutPostErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/api/v1/login/logout",
+    ...options,
+  });
+
+/**
+ * Recover Password
+ *
+ * Email a password-reset link. The response never reveals whether the
+ * address is registered.
+ */
+export const recoverPasswordApiV1LoginPasswordRecoveryPost = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<
+    RecoverPasswordApiV1LoginPasswordRecoveryPostData,
     ThrowOnError
   >,
 ) =>
-  (options?.client ?? client).get<
-    ReadPasswordHistoryApiV1UsersMePasswordHistoryGetResponses,
-    ReadPasswordHistoryApiV1UsersMePasswordHistoryGetErrors,
+  (options.client ?? client).post<
+    RecoverPasswordApiV1LoginPasswordRecoveryPostResponses,
+    RecoverPasswordApiV1LoginPasswordRecoveryPostErrors,
     ThrowOnError
   >({
-    security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/users/me/password-history",
-    ...options,
-  });
-
-/**
- * Update Password
- */
-export const updatePasswordApiV1UsersPasswordPatch = <
-  ThrowOnError extends boolean = false,
->(
-  options: Options<UpdatePasswordApiV1UsersPasswordPatchData, ThrowOnError>,
-) =>
-  (options.client ?? client).patch<
-    UpdatePasswordApiV1UsersPasswordPatchResponses,
-    UpdatePasswordApiV1UsersPasswordPatchErrors,
-    ThrowOnError
-  >({
-    security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/users/password",
+    url: "/api/v1/login/password-recovery",
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -310,38 +360,71 @@ export const updatePasswordApiV1UsersPasswordPatch = <
   });
 
 /**
- * Delete User
+ * Refresh Access Token
+ *
+ * Exchange a valid refresh token for a new access/refresh token pair.
  */
-export const deleteUserApiV1UsersIdDelete = <
+export const refreshAccessTokenApiV1LoginRefreshTokenPost = <
   ThrowOnError extends boolean = false,
 >(
-  options: Options<DeleteUserApiV1UsersIdDeleteData, ThrowOnError>,
+  options: Options<
+    RefreshAccessTokenApiV1LoginRefreshTokenPostData,
+    ThrowOnError
+  >,
 ) =>
-  (options.client ?? client).delete<
-    DeleteUserApiV1UsersIdDeleteResponses,
-    DeleteUserApiV1UsersIdDeleteErrors,
+  (options.client ?? client).post<
+    RefreshAccessTokenApiV1LoginRefreshTokenPostResponses,
+    RefreshAccessTokenApiV1LoginRefreshTokenPostErrors,
     ThrowOnError
   >({
-    security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/users/{id}",
+    url: "/api/v1/login/refresh-token",
     ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   });
 
 /**
- * Update User
+ * Reset Password
+ *
+ * Set a new password using the token from the recovery email. The token is
+ * single-use, and every existing session is signed out.
  */
-export const updateUserApiV1UsersIdPatch = <
+export const resetPasswordApiV1LoginResetPasswordPost = <
   ThrowOnError extends boolean = false,
 >(
-  options: Options<UpdateUserApiV1UsersIdPatchData, ThrowOnError>,
+  options: Options<ResetPasswordApiV1LoginResetPasswordPostData, ThrowOnError>,
 ) =>
-  (options.client ?? client).patch<
-    UpdateUserApiV1UsersIdPatchResponses,
-    UpdateUserApiV1UsersIdPatchErrors,
+  (options.client ?? client).post<
+    ResetPasswordApiV1LoginResetPasswordPostResponses,
+    ResetPasswordApiV1LoginResetPasswordPostErrors,
     ThrowOnError
   >({
-    security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/users/{id}",
+    url: "/api/v1/login/reset-password",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+
+/**
+ * Register User
+ *
+ * Public self-registration. New accounts always get the USER role.
+ */
+export const registerUserApiV1LoginSignupPost = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<RegisterUserApiV1LoginSignupPostData, ThrowOnError>,
+) =>
+  (options.client ?? client).post<
+    RegisterUserApiV1LoginSignupPostResponses,
+    RegisterUserApiV1LoginSignupPostErrors,
+    ThrowOnError
+  >({
+    url: "/api/v1/login/signup",
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -351,6 +434,11 @@ export const updateUserApiV1UsersIdPatch = <
 
 /**
  * Read Todos
+ *
+ * List visible todos, newest first. ``count`` is the total, not the page size.
+ *
+ * SUPER sees all todos, ADMIN sees their own and regular users' todos,
+ * USER sees only their own.
  */
 export const readTodosApiV1TodosGet = <ThrowOnError extends boolean = false>(
   options?: Options<ReadTodosApiV1TodosGetData, ThrowOnError>,
@@ -444,81 +532,38 @@ export const updateTodoApiV1TodosIdPatch = <
   });
 
 /**
- * Login Access Token
+ * Read Users
  *
- * OAuth2 compatible token login, get an access token for future requests
+ * List users. ADMINs do not see SUPER users.
  */
-export const loginAccessTokenApiV1LoginAccessTokenPost = <
-  ThrowOnError extends boolean = false,
->(
-  options: Options<LoginAccessTokenApiV1LoginAccessTokenPostData, ThrowOnError>,
-) =>
-  (options.client ?? client).post<
-    LoginAccessTokenApiV1LoginAccessTokenPostResponses,
-    LoginAccessTokenApiV1LoginAccessTokenPostErrors,
-    ThrowOnError
-  >({
-    ...urlSearchParamsBodySerializer,
-    url: "/api/v1/login/access-token",
-    ...options,
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      ...options.headers,
-    },
-  });
-
-/**
- * Read Secure
- */
-export const readSecureApiV1LoginSecureDataGet = <
-  ThrowOnError extends boolean = false,
->(
-  options?: Options<ReadSecureApiV1LoginSecureDataGetData, ThrowOnError>,
+export const readUsersApiV1UsersGet = <ThrowOnError extends boolean = false>(
+  options?: Options<ReadUsersApiV1UsersGetData, ThrowOnError>,
 ) =>
   (options?.client ?? client).get<
-    ReadSecureApiV1LoginSecureDataGetResponses,
-    ReadSecureApiV1LoginSecureDataGetErrors,
+    ReadUsersApiV1UsersGetResponses,
+    ReadUsersApiV1UsersGetErrors,
     ThrowOnError
   >({
     security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/login/secure-data",
+    url: "/api/v1/users/",
     ...options,
   });
 
 /**
- * Get Current User
+ * Create User
+ *
+ * Create a user (SUPER: any role; ADMIN: regular users only).
  */
-export const getCurrentUserApiV1LoginCurrentUserGet = <
-  ThrowOnError extends boolean = false,
->(
-  options?: Options<GetCurrentUserApiV1LoginCurrentUserGetData, ThrowOnError>,
+export const createUserApiV1UsersPost = <ThrowOnError extends boolean = false>(
+  options: Options<CreateUserApiV1UsersPostData, ThrowOnError>,
 ) =>
-  (options?.client ?? client).get<
-    GetCurrentUserApiV1LoginCurrentUserGetResponses,
-    GetCurrentUserApiV1LoginCurrentUserGetErrors,
+  (options.client ?? client).post<
+    CreateUserApiV1UsersPostResponses,
+    CreateUserApiV1UsersPostErrors,
     ThrowOnError
   >({
     security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/login/current-user",
-    ...options,
-  });
-
-/**
- * Register User
- *
- * Public signup endpoint for new users.
- */
-export const registerUserApiV1LoginSignupPost = <
-  ThrowOnError extends boolean = false,
->(
-  options: Options<RegisterUserApiV1LoginSignupPostData, ThrowOnError>,
-) =>
-  (options.client ?? client).post<
-    RegisterUserApiV1LoginSignupPostResponses,
-    RegisterUserApiV1LoginSignupPostErrors,
-    ThrowOnError
-  >({
-    url: "/api/v1/login/signup",
+    url: "/api/v1/users/",
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -527,169 +572,185 @@ export const registerUserApiV1LoginSignupPost = <
   });
 
 /**
- * Recover Password
+ * Read Me
  */
-export const recoverPasswordApiV1LoginPasswordRecoveryEmailPost = <
-  ThrowOnError extends boolean = false,
->(
-  options: Options<
-    RecoverPasswordApiV1LoginPasswordRecoveryEmailPostData,
-    ThrowOnError
-  >,
-) =>
-  (options.client ?? client).post<
-    RecoverPasswordApiV1LoginPasswordRecoveryEmailPostResponses,
-    RecoverPasswordApiV1LoginPasswordRecoveryEmailPostErrors,
-    ThrowOnError
-  >({ url: "/api/v1/login/password-recovery/{email}", ...options });
-
-/**
- * Read My Activities
- *
- * Retrieve the last 20 activities for the authenticated user.
- */
-export const readMyActivitiesApiV1ActivitiesMeGet = <
-  ThrowOnError extends boolean = false,
->(
-  options?: Options<ReadMyActivitiesApiV1ActivitiesMeGetData, ThrowOnError>,
+export const readMeApiV1UsersMeGet = <ThrowOnError extends boolean = false>(
+  options?: Options<ReadMeApiV1UsersMeGetData, ThrowOnError>,
 ) =>
   (options?.client ?? client).get<
-    ReadMyActivitiesApiV1ActivitiesMeGetResponses,
-    ReadMyActivitiesApiV1ActivitiesMeGetErrors,
+    ReadMeApiV1UsersMeGetResponses,
+    ReadMeApiV1UsersMeGetErrors,
     ThrowOnError
   >({
     security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/activities/me",
+    url: "/api/v1/users/me",
     ...options,
   });
 
 /**
- * Read All Activities
- *
- * Retrieve all system-wide activities (SUPER users only).
+ * Update Me
  */
-export const readAllActivitiesApiV1ActivitiesGet = <
-  ThrowOnError extends boolean = false,
->(
-  options?: Options<ReadAllActivitiesApiV1ActivitiesGetData, ThrowOnError>,
+export const updateMeApiV1UsersMePatch = <ThrowOnError extends boolean = false>(
+  options: Options<UpdateMeApiV1UsersMePatchData, ThrowOnError>,
 ) =>
-  (options?.client ?? client).get<
-    ReadAllActivitiesApiV1ActivitiesGetResponses,
-    ReadAllActivitiesApiV1ActivitiesGetErrors,
+  (options.client ?? client).patch<
+    UpdateMeApiV1UsersMePatchResponses,
+    UpdateMeApiV1UsersMePatchErrors,
     ThrowOnError
   >({
     security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/activities/",
+    url: "/api/v1/users/me",
     ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   });
 
 /**
- * Read Dashboard Stats
+ * Read Password History
  *
- * Retrieve comprehensive system and application metrics (SUPER users only).
+ * The last 5 password changes of the current user (timestamps only).
  */
-export const readDashboardStatsApiV1DashboardStatsGet = <
-  ThrowOnError extends boolean = false,
->(
-  options?: Options<ReadDashboardStatsApiV1DashboardStatsGetData, ThrowOnError>,
-) =>
-  (options?.client ?? client).get<
-    ReadDashboardStatsApiV1DashboardStatsGetResponses,
-    ReadDashboardStatsApiV1DashboardStatsGetErrors,
-    ThrowOnError
-  >({
-    security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/dashboard/stats",
-    ...options,
-  });
-
-/**
- * Read Admin Dashboard Stats
- *
- * Retrieve user activity metrics and trends (SUPER and ADMIN users only).
- * Filters out activities from non-regular users.
- */
-export const readAdminDashboardStatsApiV1AdminDashboardStatsGet = <
+export const readPasswordHistoryApiV1UsersMePasswordHistoryGet = <
   ThrowOnError extends boolean = false,
 >(
   options?: Options<
-    ReadAdminDashboardStatsApiV1AdminDashboardStatsGetData,
+    ReadPasswordHistoryApiV1UsersMePasswordHistoryGetData,
     ThrowOnError
   >,
 ) =>
   (options?.client ?? client).get<
-    ReadAdminDashboardStatsApiV1AdminDashboardStatsGetResponses,
-    ReadAdminDashboardStatsApiV1AdminDashboardStatsGetErrors,
+    ReadPasswordHistoryApiV1UsersMePasswordHistoryGetResponses,
+    ReadPasswordHistoryApiV1UsersMePasswordHistoryGetErrors,
     ThrowOnError
   >({
     security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/admin/dashboard/stats",
+    url: "/api/v1/users/me/password-history",
     ...options,
   });
 
 /**
- * Read System Logs
+ * Update Password
  *
- * Retrieve recent system error logs (SUPER users only).
+ * Change the current user's password. Signs out every session, so the
+ * client must log in again.
  */
-export const readSystemLogsApiV1AdminDashboardLogsGet = <
+export const updatePasswordApiV1UsersPasswordPatch = <
   ThrowOnError extends boolean = false,
 >(
-  options?: Options<ReadSystemLogsApiV1AdminDashboardLogsGetData, ThrowOnError>,
+  options: Options<UpdatePasswordApiV1UsersPasswordPatchData, ThrowOnError>,
 ) =>
-  (options?.client ?? client).get<
-    ReadSystemLogsApiV1AdminDashboardLogsGetResponses,
-    ReadSystemLogsApiV1AdminDashboardLogsGetErrors,
+  (options.client ?? client).patch<
+    UpdatePasswordApiV1UsersPasswordPatchResponses,
+    UpdatePasswordApiV1UsersPasswordPatchErrors,
     ThrowOnError
   >({
     security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/admin/dashboard/logs",
+    url: "/api/v1/users/password",
     ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
   });
 
 /**
- * Trigger Error
- *
- * Deliberately trigger an error to test the global exception handler (SUPER users only).
+ * Delete User
  */
-export const triggerErrorApiV1AdminDashboardErrorTestGet = <
+export const deleteUserApiV1UsersIdDelete = <
   ThrowOnError extends boolean = false,
 >(
-  options?: Options<
-    TriggerErrorApiV1AdminDashboardErrorTestGetData,
-    ThrowOnError
-  >,
+  options: Options<DeleteUserApiV1UsersIdDeleteData, ThrowOnError>,
 ) =>
-  (options?.client ?? client).get<
-    TriggerErrorApiV1AdminDashboardErrorTestGetResponses,
-    TriggerErrorApiV1AdminDashboardErrorTestGetErrors,
+  (options.client ?? client).delete<
+    DeleteUserApiV1UsersIdDeleteResponses,
+    DeleteUserApiV1UsersIdDeleteErrors,
     ThrowOnError
   >({
     security: [{ scheme: "bearer", type: "http" }],
-    url: "/api/v1/admin/dashboard/error-test",
+    url: "/api/v1/users/{id}",
     ...options,
   });
 
 /**
- * Health
+ * Read User By Id
  */
-export const healthHealthGet = <ThrowOnError extends boolean = false>(
-  options?: Options<HealthHealthGetData, ThrowOnError>,
+export const readUserByIdApiV1UsersIdGet = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<ReadUserByIdApiV1UsersIdGetData, ThrowOnError>,
+) =>
+  (options.client ?? client).get<
+    ReadUserByIdApiV1UsersIdGetResponses,
+    ReadUserByIdApiV1UsersIdGetErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/api/v1/users/{id}",
+    ...options,
+  });
+
+/**
+ * Update User
+ */
+export const updateUserApiV1UsersIdPatch = <
+  ThrowOnError extends boolean = false,
+>(
+  options: Options<UpdateUserApiV1UsersIdPatchData, ThrowOnError>,
+) =>
+  (options.client ?? client).patch<
+    UpdateUserApiV1UsersIdPatchResponses,
+    UpdateUserApiV1UsersIdPatchErrors,
+    ThrowOnError
+  >({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/api/v1/users/{id}",
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+
+/**
+ * Liveness
+ *
+ * The process is up and serving requests. Does not check dependencies.
+ */
+export const livenessHealthGet = <ThrowOnError extends boolean = false>(
+  options?: Options<LivenessHealthGetData, ThrowOnError>,
 ) =>
   (options?.client ?? client).get<
-    HealthHealthGetResponses,
-    HealthHealthGetErrors,
+    LivenessHealthGetResponses,
+    LivenessHealthGetErrors,
     ThrowOnError
   >({ url: "/health", ...options });
 
 /**
- * Test Email
+ * Liveness
+ *
+ * The process is up and serving requests. Does not check dependencies.
  */
-export const testEmailTestEmailPost = <ThrowOnError extends boolean = false>(
-  options: Options<TestEmailTestEmailPostData, ThrowOnError>,
+export const livenessHealthLiveGet = <ThrowOnError extends boolean = false>(
+  options?: Options<LivenessHealthLiveGetData, ThrowOnError>,
 ) =>
-  (options.client ?? client).post<
-    TestEmailTestEmailPostResponses,
-    TestEmailTestEmailPostErrors,
+  (options?.client ?? client).get<
+    LivenessHealthLiveGetResponses,
+    LivenessHealthLiveGetErrors,
     ThrowOnError
-  >({ url: "/test-email/", ...options });
+  >({ url: "/health/live", ...options });
+
+/**
+ * Readiness
+ *
+ * Dependencies (database) are reachable; safe to receive traffic.
+ */
+export const readinessHealthReadyGet = <ThrowOnError extends boolean = false>(
+  options?: Options<ReadinessHealthReadyGetData, ThrowOnError>,
+) =>
+  (options?.client ?? client).get<
+    ReadinessHealthReadyGetResponses,
+    ReadinessHealthReadyGetErrors,
+    ThrowOnError
+  >({ url: "/health/ready", ...options });

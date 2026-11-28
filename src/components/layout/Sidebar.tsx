@@ -12,6 +12,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { Role, useAuth } from "../../contexts/AuthContext";
 import { ThemeToggle, ThemeToggleCompact } from "../ThemeToggle";
+import { cn } from "../../lib/utils";
 
 interface SidebarProps {
   userRole?: string;
@@ -69,13 +70,14 @@ const Sidebar = ({
     item.roles.some((role) => hasPermission(role)),
   );
 
-  const sidebarClasses = `
-    fixed inset-y-0 left-0 z-50 lg:relative lg:translate-x-0 transform transition-all duration-300 ease-in-out
-    bg-[var(--sidebar-bg)] border-r border-[var(--sidebar-border)] flex flex-col
-    ${isOpen ? "translate-x-0" : "-translate-x-full"}
-    ${isCollapsed ? "lg:w-20" : "lg:w-[var(--sidebar-width)]"}
-    w-[280px]
-  `;
+  const showLabels = !isCollapsed || isOpen;
+  const sidebarClasses = cn(
+    "fixed inset-y-0 left-0 z-50 flex w-[var(--sidebar-width)] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-all duration-300 ease-in-out lg:relative lg:translate-x-0",
+    isOpen ? "translate-x-0" : "-translate-x-full",
+    isCollapsed ? "lg:w-20" : "lg:w-[var(--sidebar-width)]",
+  );
+  const itemClasses =
+    "flex h-9 w-full items-center gap-3 rounded-md px-3 text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-4 [&_svg]:shrink-0";
 
   return (
     <>
@@ -83,27 +85,28 @@ const Sidebar = ({
       {isOpen && (
         <div
           className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
+          aria-hidden="true"
           onClick={onClose}
         />
       )}
 
-      <aside className={sidebarClasses}>
+      <aside className={sidebarClasses} aria-label="Main navigation">
         {/* Logo Area */}
-        <div className="h-[var(--header-height)] flex items-center px-6 border-b border-[var(--sidebar-border)]">
+        <div className="flex h-[var(--header-height)] items-center border-b border-sidebar-border px-5">
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center shrink-0">
-              <ShieldCheck className="text-primary-foreground w-5 h-5" />
+            <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary">
+              <ShieldCheck className="size-4 text-primary-foreground" />
             </div>
-            {(!isCollapsed || isOpen) && (
-              <span className="font-bold text-lg text-foreground whitespace-nowrap">
-                MobiTrendz<span className="text-primary"></span>
+            {showLabels && (
+              <span className="font-semibold whitespace-nowrap text-foreground">
+                MobiTrendz
               </span>
             )}
           </div>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 py-6 px-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
           {filteredItems.map((item) => {
             const isActive = location.pathname === item.path;
 
@@ -117,17 +120,20 @@ const Sidebar = ({
                   }
                   if (onClose) onClose();
                 }}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all group ${
+                aria-current={isActive ? "page" : undefined}
+                title={showLabels ? undefined : item.name}
+                className={cn(
+                  itemClasses,
                   isActive
-                    ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                }`}
+                    ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground [&_svg]:text-primary"
+                    : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                )}
               >
-                <item.icon
-                  className={`w-5 h-5 shrink-0 ${isActive ? "text-primary-foreground" : "text-muted-foreground group-hover:text-accent-foreground"}`}
-                />
-                {(!isCollapsed || isOpen) && (
-                  <span className="font-medium">{item.name}</span>
+                <item.icon aria-hidden="true" />
+                {showLabels ? (
+                  <span>{item.name}</span>
+                ) : (
+                  <span className="sr-only">{item.name}</span>
                 )}
               </Link>
             );
@@ -135,45 +141,49 @@ const Sidebar = ({
         </nav>
 
         {/* User Info & Actions */}
-        <div className="p-3 border-t border-[var(--sidebar-border)] space-y-1">
+        <div className="space-y-0.5 border-t border-sidebar-border p-3">
           <div className="px-3 py-2">
             {isCollapsed && !isOpen ? <ThemeToggleCompact /> : <ThemeToggle />}
           </div>
 
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="hidden lg:flex w-full items-center gap-3 px-3 py-2.5 rounded-xl text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-all"
+            aria-label={isCollapsed ? "Expand sidebar" : undefined}
+            className={cn(
+              itemClasses,
+              "hidden text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:flex",
+            )}
           >
             {isCollapsed ? (
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight aria-hidden="true" />
             ) : (
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft aria-hidden="true" />
             )}
-            {!isCollapsed && (
-              <span className="font-medium text-sm">Collapse Sidebar</span>
-            )}
+            {!isCollapsed && <span>Collapse Sidebar</span>}
           </button>
 
           <button
             onClick={onLogout}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[var(--text-dim)] hover:bg-red-500/10 hover:text-red-500 transition-all"
-          >
-            <LogOut className="w-5 h-5 shrink-0" />
-            {(!isCollapsed || isOpen) && (
-              <span className="font-medium text-sm">Sign Out</span>
+            aria-label={showLabels ? undefined : "Sign Out"}
+            className={cn(
+              itemClasses,
+              "text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
             )}
+          >
+            <LogOut aria-hidden="true" />
+            {showLabels && <span>Sign Out</span>}
           </button>
 
-          {(!isCollapsed || isOpen) && (
-            <div className="mt-4 px-3 py-3 bg-accent/50 rounded-2xl flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs font-bold">
+          {showLabels && (
+            <div className="mt-3 flex items-center gap-3 rounded-lg border border-sidebar-border bg-background/60 p-2.5">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                 {userName?.charAt(0).toUpperCase() || "U"}
               </div>
-              <div className="flex flex-col min-w-0">
-                <span className="text-xs font-bold text-foreground truncate">
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate text-sm font-medium text-foreground">
                   {userName}
                 </span>
-                <span className="text-[10px] text-primary uppercase font-black tracking-wider">
+                <span className="text-xs text-muted-foreground capitalize">
                   {userRole}
                 </span>
               </div>
