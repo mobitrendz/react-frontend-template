@@ -28,7 +28,7 @@ vi.mock("../../../contexts/AuthContext", () => ({
 
 const mockLogs = {
   data: {
-    data: [
+    items: [
       {
         id: "1",
         level: "ERROR",
@@ -39,6 +39,7 @@ const mockLogs = {
         stack_trace: "Error: Connection failed\n  at index.js:10:5",
         created_at: "2026-05-10T20:00:00Z",
         user_id: "user-123",
+        request_id: "req-abc-123",
       },
       {
         id: "2",
@@ -51,7 +52,10 @@ const mockLogs = {
         created_at: "2026-05-10T21:00:00Z",
       },
     ],
-    count: 2,
+    total: 2,
+    page: 1,
+    size: 10,
+    pages: 1,
   },
 };
 
@@ -113,40 +117,49 @@ describe("SystemErrorLogs", () => {
     expect(screen.queryByText("Execution Context")).not.toBeInTheDocument();
   });
 
-  it("filters logs by search term", async () => {
-    vi.mocked(readSystemLogsApiV1AdminDashboardLogsGet).mockResolvedValue(
-      mockLogs as any,
+  it("searches on the server once typing pauses", async () => {
+    vi.mocked(readSystemLogsApiV1AdminDashboardLogsGet).mockImplementation(
+      (async ({ query }: any) =>
+        query.q
+          ? { data: { items: [], total: 0, page: 1, size: 10, pages: 0 } }
+          : mockLogs) as any,
     );
 
     renderWithProviders(<SystemErrorLogs />);
-
     await waitFor(() => {
       expect(screen.getByText("Connection failed")).toBeInTheDocument();
     });
 
     const searchInput = screen.getByPlaceholderText(/Search logs/i);
-    fireEvent.change(searchInput, { target: { value: "Database" } });
+    fireEvent.change(searchInput, { target: { value: "no" } });
+    fireEvent.change(searchInput, { target: { value: " nothing " } });
 
-    expect(screen.queryByText("Connection failed")).not.toBeInTheDocument();
-    expect(screen.getByText("Database corrupted")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No server errors match your search."),
+    ).toBeInTheDocument();
+    // One initial load and one search: intermediate input is not sent
+    expect(readSystemLogsApiV1AdminDashboardLogsGet).toHaveBeenCalledTimes(2);
+    expect(readSystemLogsApiV1AdminDashboardLogsGet).toHaveBeenLastCalledWith({
+      query: { page: 1, size: 10, q: "nothing" },
+    });
   });
 
-  it("filters logs by level", async () => {
-    vi.mocked(readSystemLogsApiV1AdminDashboardLogsGet).mockResolvedValue(
-      mockLogs as any,
-    );
+  it("explains the empty state when no errors are recorded", async () => {
+    vi.mocked(readSystemLogsApiV1AdminDashboardLogsGet).mockResolvedValue({
+      data: { items: [], total: 0, page: 1, size: 10, pages: 0 },
+    } as any);
 
     renderWithProviders(<SystemErrorLogs />);
 
     await waitFor(() => {
-      expect(screen.getByText("Connection failed")).toBeInTheDocument();
+      expect(
+        screen.getByText("No unhandled server errors recorded."),
+      ).toBeInTheDocument();
     });
-
-    const levelSelect = screen.getByRole("combobox");
-    fireEvent.change(levelSelect, { target: { value: "CRITICAL" } });
-
-    expect(screen.queryByText("Connection failed")).not.toBeInTheDocument();
-    expect(screen.getByText("Database corrupted")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Unhandled server errors (500) only"),
+    ).toBeInTheDocument();
   });
 
   it("expands log to show stack trace", async () => {
@@ -165,6 +178,7 @@ describe("SystemErrorLogs", () => {
 
     // Click to expand
     fireEvent.click(screen.getByText("Connection failed"));
+    expect(screen.getByText("req-abc-123")).toBeInTheDocument();
 
     expect(screen.getByText(/at index.js:10:5/)).toBeInTheDocument();
     expect(screen.getByText("Execution Context")).toBeInTheDocument();
@@ -202,44 +216,67 @@ describe("SystemErrorLogs", () => {
     });
   });
 
-  it("handles pagination with multiple pages of logs", async () => {
-    // Generate 15 logs (page size is 10)
-    const manyLogs = {
+  const pageOf = (page: number, total: number) => {
+    const first = (page - 1) * 10;
+    return {
       data: {
-        data: Array.from({ length: 15 }, (_, i) => ({
-          id: `${i}`,
-          level: "INFO",
-          message: `Log message ${i}`,
-          created_at: "2026-05-10T20:00:00Z",
-        })),
-        count: 15,
+        items: Array.from(
+          { length: Math.max(0, Math.min(10, total - first)) },
+          (_, i) => ({
+            id: `${first + i}`,
+            level: "ERROR",
+            message: `Log message ${first + i}`,
+            created_at: "2026-05-10T20:00:00Z",
+          }),
+        ),
+        total,
+        page,
+        size: 10,
+        pages: Math.ceil(total / 10),
       },
     };
+  };
 
-    vi.mocked(readSystemLogsApiV1AdminDashboardLogsGet).mockResolvedValue(
-      manyLogs as any,
+  it("requests each page from the server", async () => {
+    vi.mocked(readSystemLogsApiV1AdminDashboardLogsGet).mockImplementation(
+      (async ({ query }: any) => pageOf(query.page, 15)) as any,
     );
 
     renderWithProviders(<SystemErrorLogs />);
 
-    await waitFor(() => {
-      expect(screen.getByText("Log message 0")).toBeInTheDocument();
-    });
-
-    // Should show page 1 of 2
+    expect(await screen.findByText("Log message 0")).toBeInTheDocument();
     expect(screen.getByText("Page 1 of 2")).toBeInTheDocument();
-    expect(screen.getByText("Log message 9")).toBeInTheDocument();
-    expect(screen.queryByText("Log message 10")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Showing 10 of 15 matching events"),
+    ).toBeInTheDocument();
 
-    // Go to next page
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
 
-    await waitFor(() => {
-      expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
-    });
-
+    expect(await screen.findByText("Log message 14")).toBeInTheDocument();
+    expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
     expect(screen.queryByText("Log message 9")).not.toBeInTheDocument();
-    expect(screen.getByText("Log message 10")).toBeInTheDocument();
-    expect(screen.getByText("Log message 14")).toBeInTheDocument();
+    expect(readSystemLogsApiV1AdminDashboardLogsGet).toHaveBeenLastCalledWith({
+      query: { page: 2, size: 10, q: undefined },
+    });
+  });
+
+  it("falls back to the last page when the current one disappears", async () => {
+    let total = 15;
+    vi.mocked(readSystemLogsApiV1AdminDashboardLogsGet).mockImplementation(
+      (async ({ query }: any) => pageOf(query.page, total)) as any,
+    );
+
+    renderWithProviders(<SystemErrorLogs />);
+    await screen.findByText("Log message 0");
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    await screen.findByText("Log message 14");
+
+    total = 5;
+    fireEvent.click(screen.getByRole("button", { name: "Refresh logs" }));
+
+    expect(await screen.findByText("Log message 0")).toBeInTheDocument();
+    expect(
+      screen.getByText("Showing 5 of 5 matching events"),
+    ).toBeInTheDocument();
   });
 });

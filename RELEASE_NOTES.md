@@ -23,6 +23,9 @@ Requires the FastAPI backend template **0.3.0** or later.
 
 ### Changed
 
+- **Request ID** in each system log's details, to match an error to the backend's application logs.
+- **System logs paging and search** now run on the server, so every recorded error is reachable, not just the newest 50. Requires a backend whose `/admin/dashboard/logs` endpoint is paginated (`page`, `size`, `q`).
+- **System logs tab**: removed the log-level filter (the backend records only unhandled `ERROR` crashes, so Critical/Warning/Info never matched) and the "Live Monitoring Enabled" indicator (the list only refreshes on demand). The empty state now explains that only unhandled server errors are shown.
 - Regenerated the API client from the backend's `openapi.json`, which is now committed; `npm run generate-client` formats its output with Prettier so the CI sync check passes.
 - The profile page reads and updates the user through `GET`/`PATCH /users/me`.
 - Changing or resetting the password signs the user out with a "Password changed" message, because the backend revokes every session.

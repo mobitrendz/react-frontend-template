@@ -187,7 +187,7 @@ export const triggerErrorApiV1AdminDashboardErrorTestGet = <
 /**
  * Read System Logs
  *
- * Recent system error logs (SUPER only).
+ * System error logs, newest first (SUPER only).
  */
 export const readSystemLogsApiV1AdminDashboardLogsGet = <
   ThrowOnError extends boolean = false,

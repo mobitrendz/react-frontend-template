@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   AlertCircle,
   ChevronDown,
@@ -19,7 +19,6 @@ import { Badge } from "../../ui/badge";
 import { Button } from "../../ui/button";
 import { Card } from "../../ui/card";
 import { Input } from "../../ui/input";
-import { NativeSelect } from "../../ui/native-select";
 import { Skeleton } from "../../ui/skeleton";
 import {
   Table,
@@ -33,6 +32,9 @@ import { readSystemLogsApiV1AdminDashboardLogsGet } from "../../../client/sdk.ge
 import { SystemLogPublic } from "../../../client/types.gen";
 import { useAuth } from "../../../contexts/AuthContext";
 
+const PAGE_SIZE = 10;
+const SEARCH_DELAY_MS = 300;
+
 const SystemErrorLogs: React.FC = () => {
   const { token } = useAuth();
   const [logs, setLogs] = useState<SystemLogPublic[]>([]);
@@ -40,54 +42,58 @@ const SystemErrorLogs: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [levelFilter, setLevelFilter] = useState<string>("ALL");
+  const [query, setQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize] = useState(10);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  // Only the newest request may update the list
+  const latestRequest = useRef(0);
 
   const fetchLogs = useCallback(async () => {
     if (!token) return;
+    const request = ++latestRequest.current;
     try {
       setIsLoading(true);
       setError(null);
-      const response = await readSystemLogsApiV1AdminDashboardLogsGet();
+      const response = await readSystemLogsApiV1AdminDashboardLogsGet({
+        query: { page: currentPage, size: PAGE_SIZE, q: query || undefined },
+      });
+      if (request !== latestRequest.current) return;
 
-      if (response.error) {
+      if (response.error || !response.data) {
         throw new Error("Failed to fetch system logs.");
       }
 
-      setLogs(response.data?.data || []);
+      const { items, total, pages } = response.data;
+      // The page can disappear, e.g. after old logs are purged
+      if (pages > 0 && currentPage > pages) {
+        setCurrentPage(pages);
+        return;
+      }
+      setLogs(items);
+      setTotal(total);
+      setTotalPages(pages);
     } catch (err: any) {
-      setError(err.message);
+      if (request === latestRequest.current) setError(err.message);
     } finally {
-      setIsLoading(false);
+      if (request === latestRequest.current) setIsLoading(false);
     }
-  }, [token]);
+  }, [token, currentPage, query]);
 
   useEffect(() => {
     fetchLogs();
   }, [fetchLogs]);
 
-  const filteredLogs = logs.filter((log) => {
-    const matchesSearch =
-      log.message.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.path?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.user_id?.toLowerCase().includes(searchTerm.toLowerCase());
-
-    const matchesLevel = levelFilter === "ALL" || log.level === levelFilter;
-
-    return matchesSearch && matchesLevel;
-  });
-
-  // Reset to first page when filters change
+  // Search once typing pauses, starting again from the first page
   useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, levelFilter]);
-
-  const totalPages = Math.ceil(filteredLogs.length / pageSize);
-  const paginatedLogs = filteredLogs.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
-  );
+    const next = searchTerm.trim();
+    if (next === query) return;
+    const timer = setTimeout(() => {
+      setQuery(next);
+      setCurrentPage(1);
+    }, SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [searchTerm, query]);
 
   const toggleExpand = (id: string) => {
     setExpandedLogId(expandedLogId === id ? null : id);
@@ -100,6 +106,7 @@ const SystemErrorLogs: React.FC = () => {
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
+            maxLength={200}
             placeholder="Search logs, paths, or users..."
             aria-label="Search logs"
             value={searchTerm}
@@ -108,20 +115,7 @@ const SystemErrorLogs: React.FC = () => {
           />
         </div>
 
-        <div className="flex w-full items-center gap-2 md:w-auto">
-          <NativeSelect
-            aria-label="Filter by level"
-            wrapperClassName="flex-1 md:w-40"
-            value={levelFilter}
-            onChange={(e) => setLevelFilter(e.target.value)}
-          >
-            <option value="ALL">All Levels</option>
-            <option value="CRITICAL">Critical</option>
-            <option value="ERROR">Error</option>
-            <option value="WARNING">Warning</option>
-            <option value="INFO">Info</option>
-          </NativeSelect>
-
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="icon"
@@ -159,19 +153,21 @@ const SystemErrorLogs: React.FC = () => {
                   </TableCell>
                 </TableRow>
               ))
-            ) : filteredLogs.length === 0 ? (
+            ) : logs.length === 0 ? (
               <TableRow className="hover:bg-transparent">
                 <TableCell colSpan={3} className="px-6 py-16 text-center">
                   <div className="flex flex-col items-center gap-3">
                     <Terminal className="size-10 text-muted-foreground/40" />
                     <p className="text-sm text-muted-foreground">
-                      No system logs found matching your criteria.
+                      {query
+                        ? "No server errors match your search."
+                        : "No unhandled server errors recorded."}
                     </p>
                   </div>
                 </TableCell>
               </TableRow>
             ) : (
-              paginatedLogs.map((log) => {
+              logs.map((log) => {
                 const isExpanded = expandedLogId === log.id;
                 return (
                   <React.Fragment key={log.id}>
@@ -274,6 +270,11 @@ const SystemErrorLogs: React.FC = () => {
                                     {log.status_code || "N/A"}
                                   </span>
                                 </DetailRow>
+                                <DetailRow label="Request ID" mono>
+                                  <span className="select-all">
+                                    {log.request_id || "N/A"}
+                                  </span>
+                                </DetailRow>
                                 <DetailRow label="Full Path" mono>
                                   {log.path || "N/A"}
                                 </DetailRow>
@@ -342,13 +343,9 @@ const SystemErrorLogs: React.FC = () => {
 
       <div className="flex items-center justify-between px-1 text-sm text-muted-foreground">
         <div>
-          Showing {paginatedLogs.length} of {filteredLogs.length} matching
-          events
+          Showing {logs.length} of {total} matching events
         </div>
-        <div className="flex items-center gap-2">
-          <span className="size-2 animate-pulse rounded-full bg-success" />
-          Live Monitoring Enabled
-        </div>
+        <div>Unhandled server errors (500) only</div>
       </div>
     </div>
   );

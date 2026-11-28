@@ -172,6 +172,32 @@ export type NewPassword = {
 };
 
 /**
+ * Page[SystemLogPublic]
+ */
+export type PageSystemLogPublic = {
+  /**
+   * Items
+   */
+  items: Array<SystemLogPublic>;
+  /**
+   * Page
+   */
+  page: number;
+  /**
+   * Pages
+   */
+  pages: number;
+  /**
+   * Size
+   */
+  size: number;
+  /**
+   * Total
+   */
+  total: number;
+};
+
+/**
  * Page[UserActivityPublic]
  */
 export type PageUserActivityPublic = {
@@ -364,6 +390,10 @@ export type SystemLogPublic = {
    */
   path?: string | null;
   /**
+   * Request Id
+   */
+  request_id?: string | null;
+  /**
    * Stack Trace
    */
   stack_trace?: string | null;
@@ -375,20 +405,6 @@ export type SystemLogPublic = {
    * User Id
    */
   user_id?: string | null;
-};
-
-/**
- * SystemLogsPublic
- */
-export type SystemLogsPublic = {
-  /**
-   * Count
-   */
-  count: number;
-  /**
-   * Data
-   */
-  data: Array<SystemLogPublic>;
 };
 
 /**
@@ -899,13 +915,27 @@ export type ReadSystemLogsApiV1AdminDashboardLogsGetData = {
   path?: never;
   query?: {
     /**
-     * Limit
-     */
-    limit?: number;
-    /**
      * Level
      */
     level?: string | null;
+    /**
+     * Q
+     *
+     * Case-insensitive search in message, path and user ID
+     */
+    q?: string | null;
+    /**
+     * Page
+     *
+     * Page number
+     */
+    page?: number;
+    /**
+     * Size
+     *
+     * Page size
+     */
+    size?: number;
   };
   url: "/api/v1/admin/dashboard/logs";
 };
@@ -940,7 +970,7 @@ export type ReadSystemLogsApiV1AdminDashboardLogsGetResponses = {
   /**
    * Successful Response
    */
-  200: SystemLogsPublic;
+  200: PageSystemLogPublic;
 };
 
 export type ReadSystemLogsApiV1AdminDashboardLogsGetResponse =

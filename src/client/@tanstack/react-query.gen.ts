@@ -360,7 +360,7 @@ export const readSystemLogsApiV1AdminDashboardLogsGetQueryKey = (
 /**
  * Read System Logs
  *
- * Recent system error logs (SUPER only).
+ * System error logs, newest first (SUPER only).
  */
 export const readSystemLogsApiV1AdminDashboardLogsGetOptions = (
   options?: Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>,
@@ -382,6 +382,59 @@ export const readSystemLogsApiV1AdminDashboardLogsGetOptions = (
     },
     queryKey: readSystemLogsApiV1AdminDashboardLogsGetQueryKey(options),
   });
+
+export const readSystemLogsApiV1AdminDashboardLogsGetInfiniteQueryKey = (
+  options?: Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>,
+): QueryKey<Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>> =>
+  createQueryKey("readSystemLogsApiV1AdminDashboardLogsGet", options, true);
+
+/**
+ * Read System Logs
+ *
+ * System error logs, newest first (SUPER only).
+ */
+export const readSystemLogsApiV1AdminDashboardLogsGetInfiniteOptions = (
+  options?: Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>,
+) =>
+  infiniteQueryOptions<
+    ReadSystemLogsApiV1AdminDashboardLogsGetResponse,
+    ReadSystemLogsApiV1AdminDashboardLogsGetError,
+    InfiniteData<ReadSystemLogsApiV1AdminDashboardLogsGetResponse>,
+    QueryKey<Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>>,
+    | number
+    | Pick<
+        QueryKey<Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>>[0],
+        "body" | "headers" | "path" | "query"
+      >
+  >(
+    // @ts-ignore
+    {
+      queryFn: async ({ pageParam, queryKey, signal }) => {
+        // @ts-ignore
+        const page: Pick<
+          QueryKey<Options<ReadSystemLogsApiV1AdminDashboardLogsGetData>>[0],
+          "body" | "headers" | "path" | "query"
+        > =
+          typeof pageParam === "object"
+            ? pageParam
+            : {
+                query: {
+                  page: pageParam,
+                },
+              };
+        const params = createInfiniteParams(queryKey, page);
+        const { data } = await readSystemLogsApiV1AdminDashboardLogsGet({
+          ...options,
+          ...params,
+          signal,
+          throwOnError: true,
+        });
+        return data;
+      },
+      queryKey:
+        readSystemLogsApiV1AdminDashboardLogsGetInfiniteQueryKey(options),
+    },
+  );
 
 export const readAdminDashboardStatsApiV1AdminDashboardStatsGetQueryKey = (
   options?: Options<ReadAdminDashboardStatsApiV1AdminDashboardStatsGetData>,
