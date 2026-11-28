@@ -153,6 +153,35 @@ describe("UserTaskView", () => {
     });
   });
 
+  it.each([
+    [
+      "the server rejects the change",
+      () =>
+        (sdk.updateTodoApiV1TodosIdPatch as any).mockResolvedValue({
+          error: { status: 403, detail: "Not enough permissions" },
+        }),
+    ],
+    [
+      "the request throws",
+      () =>
+        (sdk.updateTodoApiV1TodosIdPatch as any).mockRejectedValue(
+          new Error("Not enough permissions"),
+        ),
+    ],
+  ])("shows a toast when toggling fails because %s", async (_, fail) => {
+    fail();
+    render(<UserTaskView />);
+    await screen.findByText("Task 1");
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Mark as completed" })[0],
+    );
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Not enough permissions"),
+    );
+  });
+
   it("asks for confirmation in a dialog, then deletes the task", async () => {
     (sdk.deleteTodoApiV1TodosIdDelete as any).mockResolvedValue({ data: {} });
 
