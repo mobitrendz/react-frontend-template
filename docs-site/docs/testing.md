@@ -4,28 +4,28 @@ title: Quality Assurance & Testing Guide
 sidebar_label: Testing
 ---
 
-This guide details the Vitest framework setup, JSDOM browser simulation, custom React Testing Library render overrides, code coverage specifications, and automatic Git commit guardrails.
+This guide covers the test setup, the shared render helper, coverage thresholds, Git hooks and GitHub Actions.
 
 ---
 
 ## 🧪 Testing Infrastructure
 
-The repository implements a comprehensive test runner environment powered by **Vitest** for extreme execution speeds and **React Testing Library (RTL)** for component interaction models.
+Tests use **Vitest** and **React Testing Library (RTL)**.
 
 ### Test Environment Profile
 
-The configuration defined in [vite.config.js](file:///Users/sreerajsreenivasan/Sree/Learn/react/react-frontend-template/vite.config.js) details:
+The configuration defined in [vite.config.js](https://github.com/mobitrendz/react-frontend-template/blob/develop/vite.config.js) details:
 
-- **Virtual DOM**: `jsdom` emulation layer providing accurate browser-like APIs (e.g., localStorage, document querying).
+- **DOM**: `jsdom` provides a simulated browser environment.
 - **Globals Execution**: `globals: true` configuration, enabling test hooks (`describe`, `test`, `expect`, `beforeEach`) to be referenced globally across files.
-- **Setup Orchestrator**: Runs `./src/test/setup.ts` to clear mock systems, extend jest-dom assertion matchers, and suppress unnecessary standard logging noise during assertion tasks.
-- **Timeout Guard**: Sets `testTimeout: 10000` (10 seconds) to allow asynchronous async queries to complete without early test failures.
+- **Setup file**: `./src/test/setup.ts` adds the jest-dom matchers and mocks `localStorage` and `window.matchMedia`. Before each test it empties the mock storage and clears mock call history.
+- **Timeout**: `testTimeout: 10000` (10 seconds).
 
 ---
 
 ## 🧬 Custom Rendering Utilities (`test-utils.tsx`)
 
-Testing complex React components requires proper surrounding contexts (e.g. routing history and caching engines). Rather than duplicating boilerplate setups inside every test file, developers consume a custom render utility configured in [src/test-utils.tsx](file:///Users/sreerajsreenivasan/Sree/Learn/react/react-frontend-template/src/test-utils.tsx):
+Components often need routing, query and theme providers. A shared render helper supplies them: see [src/test-utils.tsx](https://github.com/mobitrendz/react-frontend-template/blob/develop/src/test-utils.tsx):
 
 ```typescript
 const createTestQueryClient = () =>
@@ -50,54 +50,67 @@ const AllTheProviders = ({ children }: { children: React.ReactNode }) => {
 
 ### Context Isolation Features
 
-1.  **Retry Suppression**: The custom QueryClient overrides API request retries (`retry: false`) during tests. This prevents failing network tests from retrying indefinitely, speeding up the test suite.
-2.  **State Cleanliness**: Instantiates a fresh `QueryClient` per execution thread to guarantee database isolation between individual specs.
-3.  **Router Simulation**: Wraps children in a `MemoryRouter` context to support checking route actions and navigation events.
-4.  **RTL Render Override**: Exports a custom `render` wrapper that automatically applies these contexts to the target component under test.
+1.  **No retries**: Queries and mutations fail immediately.
+2.  **Separate cache**: Each render creates its own `QueryClient`.
+3.  **Router**: Children are wrapped in a `MemoryRouter`.
+4.  **Same API**: The module re-exports RTL, with `render` replaced by the wrapped version. It does not include `AuthProvider`.
 
 ---
 
-## 📈 Strict Code-Coverage Standards
+## 📈 Code Coverage
 
-The project maintains high standards for reliability with a robust test suite that measures coverage across multiple categories:
+`npm run test:run` fails if coverage drops below these thresholds:
 
-| Target Category | Mandated Threshold | Excluded Folders                           |
-| :-------------- | :----------------- | :----------------------------------------- |
-| **Statements**  | `92.0%`            | `src/client/**` (Auto-generated SDK files) |
-| **Lines**       | `92.0%`            | `src/test/**` (Mock engines)               |
-| **Functions**   | `85.0%`            | `src/main.tsx` (Static entry point)        |
-| **Branches**    | `80.0%`            | `src/**/*.test.*` (Self-test assertions)   |
+| Category   | Minimum |
+| :--------- | :------ |
+| Statements | 92%     |
+| Lines      | 92%     |
+| Functions  | 85%     |
+| Branches   | 80%     |
 
-### Executing Reports
+Coverage includes `src/**/*.ts` and `src/**/*.tsx`, except test files, `src/test/**`, the generated `src/client/**` and `src/main.tsx`.
 
-- **Interactive Watch Mode**: Best during active feature modification:
+### Commands
+
+- **Watch mode**:
   ```bash
   npm test
   ```
-- **Threshold Audit**: Executes tests once and asserts that coverage parameters match thresholds:
+- **Single run with thresholds**:
   ```bash
   npm run test:run
   ```
-- **HTML Visual Reports**: Outputs files to the `/coverage` directory:
+- **HTML report** in `coverage/` (no thresholds):
   ```bash
   npm run test:coverage
   ```
 
 ---
 
-## 🛡️ Automated Local Pre-Commit Guardrails
+## 🛡️ Pre-Commit Hooks
 
-To prevent breaking changes from reaching remote branches, the repository configures automatic Git checks via python-based **`pre-commit`** configurations:
+After `pre-commit install`, these run on each commit:
 
 ```mermaid
 graph TD
-    A[Git Commit Action] --> B[Runs Pre-Commit Hooks]
-    B -->|Check 1| C[Prettier Formatting Audit]
-    B -->|Check 2| D[ESLint Pattern Code Review]
-    B -->|Check 3| E[TypeScript Compiler: tsc --noEmit]
-    B -->|Check 4| F[Vitest Run Threshold Check]
-    C & D & F & E -->|All Pass| G[Commit Approved & Created]
-    C & D & F & E -->|Any Fail| H[Commit Halted & Error Logged]
+    A[git commit] --> B[File checks: whitespace, end of file, YAML, large files]
+    B --> C[Prettier]
+    C --> D[ESLint]
+    D --> E[Type check: tsc --noEmit]
+    E --> F[Tests with coverage thresholds]
+    F --> R{Any hook failed?}
+    R -->|No| G[Commit created]
+    R -->|Yes| H[Commit stopped]
 ```
 
-These gates ensure all committed code is fully formatted, passes static analysis, compiles correctly, and satisfies the required test coverage thresholds before being pushed to CI.
+Each hook runs only when matching files are staged. Prettier and the file checks may modify files; review and stage those changes, then commit again.
+
+---
+
+## ⚙️ GitHub Actions
+
+| Workflow       | Runs on                                                           | What it does                                                                                                       |
+| :------------- | :---------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------- |
+| `frontend.yml` | Pushes and pull requests to `master`, `stage`, `develop`          | Runs all pre-commit hooks on all files, then the [API client sync check](api.md#️-cicd-api-schema-integrity-check). |
+| `coverage.yml` | Pushes and pull requests to `master`, `stage`, `develop`          | Runs `npm run test:coverage`. It does not enforce thresholds or update the README figures.                         |
+| `docs.yml`     | Pull requests to `master`, `stage`, `develop`; pushes to `master` | Builds this site. A push to `master` also deploys it to GitHub Pages.                                              |

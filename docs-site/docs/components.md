@@ -4,97 +4,95 @@ title: UI Component Library
 sidebar_label: UI Components
 ---
 
-This catalog details the structural shell layouts, interactive dashboard panels, task boards, and administrative widgets powering the user interface.
+This page covers the layout, task, account and administration components.
 
 ---
 
-## 🎨 Visual Component Philosophy
+## 🎨 Conventions
 
-Components follow a standardized pattern built using **shadcn/ui** and **Lucide Icons** backed by **Tailwind CSS 4**:
+Components use **shadcn/ui**-style primitives (in `src/components/ui`), **Lucide** icons and **Tailwind CSS 4**:
 
-- **Responsive Adaptability**: Layouts automatically reorganize themselves, shifting dynamically between mobile, tablet, and widescreen.
-- **Accessibility First**: Inputs and interactive elements leverage native focus ring tokens (`focus-visible:ring-2`) and standard label wrappers.
-- **Theme Synchronization**: Elements respond immediately to theme context changes, adjusting borders, shadows, backgrounds, and font weights.
+- **Responsive**: Layouts adapt to screen size with Tailwind breakpoints.
+- **Accessibility**: Interactive controls have visible focus styles, form fields have labels, and icon-only buttons are given accessible names.
+- **Themes**: Components use theme color variables, so they follow light and dark mode.
 
 ---
 
-## 🏗️ Structural Shell Layouts
-
-The application shell provides the framing scaffold for dashboard screens.
+## 🏗️ Layout
 
 ```mermaid
 graph TD
-    A[src/components/layout/DashboardLayout.tsx] -->|Mounts| B[src/components/layout/Sidebar.tsx]
-    A -->|Renders Content Container| C[Main Scroll Area]
-    B -->|Collapses to| D[Compact Navigation Bar 80px]
-    B -->|Expands to| E[Standard Sidebar 280px]
-    B -->|Injects| F[ThemeToggle & ThemeToggleCompact]
+    A[DashboardLayout] -->|Mounts| B[Sidebar]
+    A -->|Renders| C[Scrollable content area]
+    B -->|Expanded| E[272px wide]
+    B -->|Collapsed on large screens| D[80px wide]
+    B -->|Contains| F[ThemeToggle or ThemeToggleCompact]
 ```
 
 ### 1. `DashboardLayout.tsx`
 
-- Sets up a dual-column screen structure: a sidebar navigation on the left, and a main fluid content dashboard wrapper on the right.
-- Declares responsive breakpoints: on large viewports (`lg:relative`), the sidebar occupies static space; on smaller breakpoints, a slide-out drawer mechanism is activated using a mobile-only overlay.
-- Forces the content dashboard wrapper to fit inside `h-screen` and sets `overflow-y-auto` to prevent outer browser scrolling issues.
+- Places the sidebar beside a scrollable content area.
+- On large screens (`lg` and up) the sidebar is always visible. On smaller screens it is a drawer, opened from a header button.
 
 ### 2. `Sidebar.tsx`
 
-- Defines the app navigation list mapping matching role permissions.
-- Provides user profile summaries displaying name details and an uppercase role badge.
-- Implements sidebar collapsing states managed via `isCollapsed` state transitions (`lg:w-20` vs `lg:w-[var(--sidebar-width)]`).
-- Houses the **`ThemeToggle`** / **`ThemeToggleCompact`** icons to trigger theme changes.
+- Links to the dashboard (named **Super User Control Center** for `SUPER`), **Identity & Access** (`ADMIN` and `SUPER`) and **My Profile**.
+- Collapses on large screens. The width comes from the `--sidebar-width` variable (272px).
+- Contains the theme controls, **Sign Out** and, when expanded, the user's name and role.
 
 ---
 
-## ✅ Task Management Workspace (`src/components/tasks`)
+## ✅ Tasks (`src/components/tasks`)
 
-The user workspace is built around task organization boards:
-
-- **`UserTaskView.tsx`**: Orchestrates filtering tabs (All, Open, Completed), search inputs, and prioritizations, rendering lists dynamically.
-- **`TaskBoard.tsx`**: Wraps cards, displays summaries (counters for outstanding tasks), and initiates inline creators.
-- **`TaskCard.tsx`**: Visual card using custom indicators for priority levels (High, Medium, Low). Provides delete icons and edit modals.
-- **`TaskForm.tsx`**: Validated task editor sheet using Zod models. Automatically processes task updates via optimistic TanStack mutations.
+- **`UserTaskView.tsx`**: Holds the task and form state and calls the SDK directly. It loads 100 tasks at a time and reloads the list after a change. Deleting asks for confirmation.
+- **`TaskBoard.tsx`**: Shows the search box, task grid, loading and empty states, errors and **Load more**. Search matches titles and descriptions of **loaded tasks only**. There are no status tabs or priority filters.
+- **`TaskCard.tsx`**: Shows title, description, priority, status and due date, with buttons to toggle completion, edit and delete.
+- **`TaskForm.tsx`**: A dialog for title (required), description, priority (low, medium, high), status (pending, in progress, completed) and due date.
 
 ---
 
-## 👤 Profile & Lifecycle Manager (`src/components/Profile.tsx`)
+## 👤 Account Settings (`src/components/Profile.tsx`)
 
-A dedicated dashboard page managing user accounts:
+The `/profile` page has three cards:
 
-- **Detail Mutation Form**: Supports changing names, email variables, and localization configurations.
-- **Credential Update Card**: Safely triggers password updates.
-- **Destruction Dialog**: Allows users to permanently delete their account. This forces a password verification check, purges all user tasks from the backend database, and executes a local `logout()` redirect.
+- **Personal Profile**: Shows email, name and role. Only the **full name** can be edited here.
+- **Security Credentials**: Changes the password. This signs the user out on every device, so the app returns to the login page.
+- **Account Removal**: Information only. **Users cannot delete their own account**; they must ask an administrator. Deleting an account also permanently removes its tasks.
 
 ---
 
 ## 🛠️ Administrative Control Center (`src/components/admin`)
 
-Administrators are provided with a dedicated control center:
+`SUPER` and `ADMIN` users get an administrative view. What they can do differs by role; see the [permission matrix](authentication.md#permission-matrix).
 
 ```mermaid
 graph TD
-    A[AdminDashboardView.tsx] -->|Displays| B[Intelligence Tab: Metric Charts using Recharts]
-    A -->|Displays| C[Users Tab: AdminUserTable.tsx]
-    C -->|Spawns| D[CreateAdminForm.tsx]
-    C -->|Spawns| E[DeleteUserConfirmModal.tsx]
+    A[AdminDashboardView.tsx] -->|SUPER only| B[Intelligence tab: SuperAdminDashboard]
+    A -->|SUPER only| L[System Logs tab: SystemErrorLogs]
+    A --> V[Activity tab: AdminActivityDashboard]
+    A --> C[Users tab: AdminUserTable]
+    A -->|Opens| D[CreateAdminForm]
+    A -->|Opens| E[DeleteUserConfirmModal]
 ```
 
 ### 1. `AdminDashboardView.tsx`
 
-- Features a statistics board: active accounts counter, total task tallies, and database health metrics.
-- Visualizes API request telemetry (e.g. success-to-failure ratios) using clean charts powered by **Recharts**.
+- Switches between the tabs above. `SUPER` users start on **Intelligence**, `ADMIN` users on **Activity**; the `/users` route opens **Users**.
+- Opens the create dialog from **Provision Admin** (`SUPER`) or **Provision User** (`ADMIN`), and the delete dialog from the user table.
 
 ### 2. `AdminUserTable.tsx`
 
-- Renders a high-performance grid tracking registered accounts.
-- Provides toggle switches to activate or deactivate users instantly.
-- Supports fast table search filters and column sorting.
+- Lists accounts 10 per page, excluding your own. `ADMIN` users do not see `SUPER` accounts.
+- Offers an **Active / Inactive** selector and a delete button. A `SUPER` user can use them on any listed account; an `ADMIN` only on regular users.
+- Search, role filtering and column sorting apply to the **current page only**.
 
 ### 3. `CreateAdminForm.tsx`
 
-- Provides an administrative modal form to register new administrators.
-- Validates input values using Zod schema constraints before submitting requests to the backend.
+- A dialog for full name, email and a temporary password. It has no role selector: a `SUPER` user creates an `ADMIN`, and an `ADMIN` creates a `USER`.
+- Relies on required fields and the browser's email check, and shows errors returned by the backend (for example, a duplicate email).
 
 ### 4. `DeleteUserConfirmModal.tsx`
 
-- A destructive deletion protection prompt that forces administrators to type the target account email to confirm the action.
+- Asks the administrator to re-enter **their own password**, which it checks by calling the sign-in endpoint, before deleting the account.
+- This prompt is a frontend safeguard only: the backend's delete endpoint checks the caller's role, not the password. The check also counts toward the sign-in rate limit and account lockout.
+- Deleting a user also deletes their tasks.

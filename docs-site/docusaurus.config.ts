@@ -4,7 +4,7 @@ import type * as Preset from "@docusaurus/preset-classic";
 
 const config: Config = {
   title: "React 19 + FastAPI Frontend",
-  tagline: "Modern, high-performance boilerplate developer documentation.",
+  tagline: "Developer documentation for the React 19 frontend template.",
   favicon: "img/favicon.ico",
 
   future: {
@@ -17,12 +17,16 @@ const config: Config = {
   organizationName: "mobitrendz",
   projectName: "react-frontend-template",
 
-  onBrokenLinks: "warn",
+  onBrokenLinks: "throw",
+  onBrokenAnchors: "throw",
   markdown: {
+    mermaid: true,
     hooks: {
-      onBrokenMarkdownLinks: "warn",
+      onBrokenMarkdownLinks: "throw",
     },
   },
+
+  themes: ["@docusaurus/theme-mermaid"],
 
   i18n: {
     defaultLocale: "en",
