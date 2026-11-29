@@ -23,6 +23,8 @@ Requires the FastAPI backend template **0.3.0** or later.
 
 ### Changed
 
+- **Hosting moved from Vercel to AWS** (S3 + CloudFront, free tier): `.github/workflows/deploy-aws.yml` builds the app and uploads it to S3 on every `v*.*.*` tag on `master`; other branches and tags are refused. The API is served from the same CloudFront domain, so `VITE_API_URL` is the app's own URL. See "Deploying the App" in the docs.
+
 - **Request ID** in each system log's details, to match an error to the backend's application logs.
 - **System logs paging and search** now run on the server, so every recorded error is reachable, not just the newest 50. Requires a backend whose `/admin/dashboard/logs` endpoint is paginated (`page`, `size`, `q`).
 - **System logs tab**: removed the log-level filter (the backend records only unhandled `ERROR` crashes, so Critical/Warning/Info never matched) and the "Live Monitoring Enabled" indicator (the list only refreshes on demand). The empty state now explains that only unhandled server errors are shown.
@@ -55,6 +57,8 @@ Requires the FastAPI backend template **0.3.0** or later.
 - The "Filter" button next to task search did nothing and was removed.
 
 ### Removed
+
+- `vercel.json`: a CloudFront Function now provides the SPA fallback (`/reset-password` serves `index.html`).
 
 - Self-service account deletion: the backend no longer allows users to delete their own account; an administrator must do it.
 

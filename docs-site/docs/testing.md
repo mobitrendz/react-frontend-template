@@ -109,8 +109,9 @@ Each hook runs only when matching files are staged. Prettier and the file checks
 
 ## ⚙️ GitHub Actions
 
-| Workflow       | Runs on                                                           | What it does                                                                                                       |
-| :------------- | :---------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------- |
-| `frontend.yml` | Pushes and pull requests to `master`, `stage`, `develop`          | Runs all pre-commit hooks on all files, then the [API client sync check](api.md#️-cicd-api-schema-integrity-check). |
-| `coverage.yml` | Pushes and pull requests to `master`, `stage`, `develop`          | Runs `npm run test:coverage`. It does not enforce thresholds or update the README figures.                         |
-| `docs.yml`     | Pull requests to `master`, `stage`, `develop`; pushes to `master` | Builds this site. A push to `master` also deploys it to GitHub Pages.                                              |
+| Workflow         | Runs on                                                           | What it does                                                                                                                 |
+| :--------------- | :---------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| `frontend.yml`   | Pushes and pull requests to `master`, `stage`, `develop`          | Runs all pre-commit hooks on all files, then the [API client sync check](api.md#️-cicd-api-schema-integrity-check).           |
+| `coverage.yml`   | Pushes and pull requests to `master`, `stage`, `develop`          | Runs `npm run test:coverage`. It does not enforce thresholds or update the README figures.                                   |
+| `deploy-aws.yml` | `v*.*.*` tags on `master`, pushed or run manually                 | Builds the app, uploads it to S3 and invalidates CloudFront. See [Deploying the App](getting-started.md#-deploying-the-app). |
+| `docs.yml`       | Pull requests to `master`, `stage`, `develop`; pushes to `master` | Builds this site. A push to `master` also deploys it to GitHub Pages.                                                        |

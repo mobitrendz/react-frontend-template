@@ -40,9 +40,10 @@ We use `@hey-api/openapi-ts` to generate our API client. **Never** modify files 
 
 ### 2. State Management
 
-- Use **TanStack Query** for all server-state (API calls).
-- Avoid `useEffect` for data fetching.
-- Use the auto-generated hooks from `src/client/sdk.gen` where possible.
+- Prefer **TanStack Query** for server state (API calls) in new code. Some existing screens still call the SDK directly.
+- Prefer TanStack Query over `useEffect` for data fetching in new code.
+- Pass the generated option helpers in `src/client/@tanstack/react-query.gen` to `useQuery` or `useMutation`. The helpers are not hooks.
+- SDK functions (`src/client/sdk.gen`) return `{ data, error }` and do not throw by default. In your own `queryFn` or `mutationFn`, throw the `error`. See [API & SDK Integration](./docs-site/docs/api.md).
 
 ### 3. Styling & Components
 
@@ -53,19 +54,20 @@ We use `@hey-api/openapi-ts` to generate our API client. **Never** modify files 
 ### 4. Type Safety
 
 - All new code must be written in **TypeScript**.
-- Use **Zod** for any runtime validation (forms, API responses, env variables).
+- **Zod** validates the environment variables (`src/env.ts`). Use it if you add other runtime validation.
 
 ## 🧪 Testing Policy
 
-We maintain a **90%+ test coverage** goal.
+`npm run test:run` and the pre-commit hook enforce minimum coverage: **92%** statements and lines, **85%** functions and **80%** branches.
 
-- Run tests: `npm test`
-- Check coverage: `npm run test:coverage`
+- Watch mode: `npm test`
+- Run with thresholds: `npm run test:run`
+- HTML coverage report (no thresholds): `npm run test:coverage`
 - Ensure all new features include unit tests using **Vitest** and **React Testing Library**.
 
 ## 🚀 Pull Request Process
 
-1.  Create a feature branch from `main`.
+1.  Create a feature branch from `develop`, and open the PR against `develop`.
 2.  Ensure `pre-commit run --all-files` passes locally.
 3.  Verify all tests pass locally.
 4.  Update the `README.md` if you are adding new features or changing configuration.

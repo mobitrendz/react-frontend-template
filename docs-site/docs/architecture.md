@@ -19,7 +19,6 @@ This page covers the folder layout, startup sequence, routing and styling.
 ├── package.json              # Scripts and dependencies
 ├── scripts/                  # Utility scripts (README coverage update)
 ├── tsconfig.json             # TypeScript configuration
-├── vercel.json               # SPA rewrite for Vercel
 ├── vite.config.js            # Vite, Tailwind and Vitest configuration
 └── src
     ├── App.tsx               # Providers and routes
