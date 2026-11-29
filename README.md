@@ -190,6 +190,10 @@ See [API & SDK Integration](./docs-site/docs/api.md) for mutations and the direc
 - `src/env.ts`: Zod-validated environment schema.
 - `src/index.css`: Tailwind 4 design system.
 
+## 🚢 Deployment
+
+`npm run build` writes a static single-page app to `dist/`. For AWS (S3 + CloudFront), [`deploy-aws.yml`](./.github/workflows/deploy-aws.yml) builds and uploads it from `v*.*.*` tags on `master`, pushed or run manually. The AWS resources come from the backend template's Terraform. See [Deploying the App](./docs-site/docs/getting-started.md#-deploying-the-app) for the setup and other hosts.
+
 ## 📖 Developer Documentation (Docusaurus)
 
 Developer documentation lives in `/docs-site` and is built with **Docusaurus**.

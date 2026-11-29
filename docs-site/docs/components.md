@@ -86,12 +86,17 @@ graph TD
 - Offers an **Active / Inactive** selector and a delete button. A `SUPER` user can use them on any listed account; an `ADMIN` only on regular users.
 - Search, role filtering and column sorting apply to the **current page only**.
 
-### 3. `CreateAdminForm.tsx`
+### 3. `activity/AdminActivityDashboard.tsx`
+
+- The **Activity** tab, titled **Platform Pulse**, for `ADMIN` and `SUPER` users. It loads `GET /api/v1/admin/dashboard/stats` with TanStack Query.
+- Shows two cards (**User Base** and **Daily Velocity**, the activity count for 24 hours), a 7-day trend chart (`EngagementChart`) and a ranking of the most active users (`UserLeaderboard`).
+
+### 4. `CreateAdminForm.tsx`
 
 - A dialog for full name, email and a temporary password. It has no role selector: a `SUPER` user creates an `ADMIN`, and an `ADMIN` creates a `USER`.
 - Relies on required fields and the browser's email check, and shows errors returned by the backend (for example, a duplicate email).
 
-### 4. `DeleteUserConfirmModal.tsx`
+### 5. `DeleteUserConfirmModal.tsx`
 
 - Asks the administrator to re-enter **their own password**, which it checks by calling the sign-in endpoint, before deleting the account.
 - This prompt is a frontend safeguard only: the backend's delete endpoint checks the caller's role, not the password. The check also counts toward the sign-in rate limit and account lockout.

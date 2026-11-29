@@ -45,10 +45,7 @@ export default defineConfig({
   plugins: [
     "@hey-api/client-fetch",
     "@hey-api/typescript",
-    {
-      name: "@hey-api/sdk",
-      asSDK: true,
-    },
+    "@hey-api/sdk",
     "@tanstack/react-query",
   ],
 });

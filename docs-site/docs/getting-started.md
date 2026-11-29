@@ -94,7 +94,23 @@ Vite builds these values into the bundle, so set them **before** building. They 
 `npm run build` produces a static single-page app in `dist/`.
 
 - Set `VITE_API_URL` to your backend's public URL when building.
-- Configure the host to serve `index.html` for unknown paths, so that links such as `/reset-password` work. [vercel.json](https://github.com/mobitrendz/react-frontend-template/blob/develop/vercel.json) does this on Vercel.
+- Configure the host to serve `index.html` for unknown paths, so that links such as `/reset-password` work.
 - In the backend template, set `FRONTEND_HOST` to the deployed app's URL. It is used in password reset links and is always an allowed CORS origin. Add any other origins to `BACKEND_CORS_ORIGINS`.
+
+### AWS (S3 + CloudFront)
+
+The backend template's Terraform (`infra/aws`) creates a private S3 bucket and one CloudFront distribution that serves both this app and the API (`/api/*`), so the browser uses a single origin. A CloudFront Function rewrites paths without a file extension to `/index.html`.
+
+`.github/workflows/deploy-aws.yml` builds the app and uploads it on every `v*.*.*` tag. It deploys only from a version tag on a commit in `master`: a manual run (for example, to roll back) must select such a tag, not a branch. Create a GitHub environment named `production` with these variables (Terraform prints them as outputs):
+
+| Variable                         | Value                                                                                            |
+| :------------------------------- | :----------------------------------------------------------------------------------------------- |
+| `PUBLIC_URL`                     | The CloudFront URL, for example `https://d1234abcd.cloudfront.net`. Also used as `VITE_API_URL`. |
+| `AWS_REGION`                     | The region used by Terraform.                                                                    |
+| `AWS_DEPLOY_ROLE_ARN`            | `deploy_role_frontend_arn`                                                                       |
+| `AWS_FRONTEND_BUCKET`            | `frontend_bucket`                                                                                |
+| `AWS_CLOUDFRONT_DISTRIBUTION_ID` | `cloudfront_distribution_id`                                                                     |
+
+Hashed files in `assets/` are cached for a year. Every other file is revalidated on each request, so a new deploy shows up immediately.
 
 This is separate from the documentation site, which [GitHub Actions deploys](testing.md#️-github-actions) to GitHub Pages.

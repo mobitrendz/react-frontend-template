@@ -15,7 +15,7 @@ We take the security of this project seriously. If you believe you have found a 
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-Instead, please send an email to **sreeraj.dev@icloud.com** (replace with your actual security contact email).
+Instead, please send an email to **sreeraj.dev@icloud.com**.
 
 ### What to include in your report:
 
