@@ -58,7 +58,7 @@ Requires the FastAPI backend template **0.3.0** or later.
 
 ### Removed
 
-- `vercel.json`: a CloudFront Function now provides the SPA fallback (`/reset-password` serves `index.html`).
+- Vercel's SPA rewrite in `vercel.json`: a CloudFront Function now provides the fallback (`/reset-password` serves `index.html`). The file now only turns off Vercel's Git deployments.
 
 - Self-service account deletion: the backend no longer allows users to delete their own account; an administrator must do it.
 
